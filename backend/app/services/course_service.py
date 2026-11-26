@@ -2,7 +2,7 @@ import re
 from typing import Dict, List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 from fastapi import HTTPException
 from app.models.course import Course, Module, Lesson
 from app.models.enrollment import Enrollment
@@ -154,7 +154,12 @@ class CourseService:
         popular_query = (
             select(Course)
             .join(enrollment_count_subq, Course.id == enrollment_count_subq.c.course_id)
-            .options(joinedload(Course.tutor))
+            .options(
+                joinedload(Course.tutor),
+                selectinload(Course.modules)
+                .selectinload(Module.lessons)
+                .selectinload(Lesson.materials),
+            )
             .where(Course.is_published == True)
             .order_by(enrollment_count_subq.c.enrollment_count.desc(), Course.created_at.desc())
             .limit(limit)
@@ -164,7 +169,12 @@ class CourseService:
         if not courses:
             fallback_query = (
                 select(Course)
-                .options(joinedload(Course.tutor))
+                .options(
+                    joinedload(Course.tutor),
+                    selectinload(Course.modules)
+                    .selectinload(Module.lessons)
+                    .selectinload(Lesson.materials),
+                )
                 .where(Course.is_published == True)
                 .order_by(Course.created_at.desc())
                 .limit(limit)

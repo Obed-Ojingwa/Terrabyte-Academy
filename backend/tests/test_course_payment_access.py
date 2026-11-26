@@ -6,8 +6,13 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.api.v1.storage import serve_storage_file
+from app.database import Base
+from app.models.course import Course, Lesson, Material, Module
+from app.models.enrollment import Enrollment
+from app.models.user import Role, User
 from app.services.course_access_service import require_course_access
 from app.services.course_service import CourseService, _course_catalog_response
 
@@ -59,6 +64,61 @@ def test_popular_courses_aggregate_enrollments_before_loading_tutor():
     assert "GROUP BY enrollments.course_id" in sql
     assert "GROUP BY courses.id" not in sql
     assert "ORDER BY anon_1.enrollment_count DESC" in sql
+
+
+def test_popular_courses_eager_load_response_relationships():
+    async def run():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        tables = [
+            Role.__table__,
+            User.__table__,
+            Course.__table__,
+            Module.__table__,
+            Lesson.__table__,
+            Material.__table__,
+            Enrollment.__table__,
+        ]
+        async with engine.begin() as connection:
+            await connection.run_sync(lambda sync_connection: Base.metadata.create_all(sync_connection, tables=tables))
+
+        session_factory = async_sessionmaker(engine, expire_on_commit=False)
+        async with session_factory() as session:
+            role = Role(name="tutor")
+            tutor = User(
+                email="tutor@example.com",
+                password_hash="test-hash",
+                first_name="Ada",
+                last_name="Lovelace",
+                role=role,
+            )
+            lesson = Lesson(title="Getting started", position=1)
+            course = Course(
+                title="GIS Fundamentals",
+                slug="gis-fundamentals",
+                mode="online",
+                is_published=True,
+                tutor=tutor,
+                modules=[Module(title="Introduction", position=1, lessons=[lesson])],
+            )
+            session.add(course)
+            await session.flush()
+            session.add(
+                Enrollment(
+                    student_id=tutor.id,
+                    course_id=course.id,
+                    mode="online",
+                    status="active",
+                )
+            )
+            await session.commit()
+
+            courses = await CourseService(session).list_popular_courses()
+
+            assert courses[0].modules[0].lessons[0].title == "Getting started"
+
+        await engine.dispose()
+
+    asyncio.run(run())
 
 
 def test_active_enrollment_grants_course_access():
