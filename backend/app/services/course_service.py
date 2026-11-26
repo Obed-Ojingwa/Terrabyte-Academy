@@ -146,13 +146,17 @@ class CourseService:
         return [CourseResponse.model_validate(course) for course in courses]
 
     async def list_popular_courses(self, limit: int = 6) -> list[CourseResponse]:
+        enrollment_count_subq = (
+            select(Enrollment.course_id, func.count(Enrollment.id).label("enrollment_count"))
+            .group_by(Enrollment.course_id)
+            .subquery()
+        )
         popular_query = (
             select(Course)
-            .join(Enrollment, Enrollment.course_id == Course.id)
+            .join(enrollment_count_subq, Course.id == enrollment_count_subq.c.course_id)
             .options(joinedload(Course.tutor))
             .where(Course.is_published == True)
-            .group_by(Course.id)
-            .order_by(func.count(Enrollment.id).desc(), Course.created_at.desc())
+            .order_by(enrollment_count_subq.c.enrollment_count.desc(), Course.created_at.desc())
             .limit(limit)
         )
         result = await self.db.execute(popular_query)

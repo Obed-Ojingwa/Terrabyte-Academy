@@ -5,10 +5,11 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy.dialects import postgresql
 
 from app.api.v1.storage import serve_storage_file
 from app.services.course_access_service import require_course_access
-from app.services.course_service import _course_catalog_response
+from app.services.course_service import CourseService, _course_catalog_response
 
 
 class FakeResult:
@@ -22,9 +23,19 @@ class FakeResult:
 class FakeDB:
     def __init__(self, *results):
         self.results = list(results)
+        self.statements = []
 
     async def execute(self, statement):
+        self.statements.append(statement)
         return self.results.pop(0)
+
+
+class FakeScalarsResult:
+    def scalars(self):
+        return self
+
+    def all(self):
+        return []
 
 
 def test_pending_student_cannot_access_course_material():
@@ -36,6 +47,18 @@ def test_pending_student_cannot_access_course_material():
 
     assert error.value.status_code == 403
     assert "locked until payment is approved" in error.value.detail
+
+
+def test_popular_courses_aggregate_enrollments_before_loading_tutor():
+    db = FakeDB(FakeScalarsResult(), FakeScalarsResult())
+
+    courses = asyncio.run(CourseService(db).list_popular_courses())
+
+    assert courses == []
+    sql = str(db.statements[0].compile(dialect=postgresql.dialect()))
+    assert "GROUP BY enrollments.course_id" in sql
+    assert "GROUP BY courses.id" not in sql
+    assert "ORDER BY anon_1.enrollment_count DESC" in sql
 
 
 def test_active_enrollment_grants_course_access():
