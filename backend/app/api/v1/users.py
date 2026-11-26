@@ -168,10 +168,20 @@ async def list_users(current_user=Depends(require_admin), db: AsyncSession = Dep
 
 @router.patch("/{user_id}")
 async def update_user(user_id: str, payload: UserUpdateRequest, current_user=Depends(require_admin), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.id == user_id))
+    result = await db.execute(select(User).options(joinedload(User.role)).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+
+    elevated_roles = {"admin", "super_admin"}
+    if current_user.role.name != "super_admin" and (
+        payload.role_name in elevated_roles
+        or (
+            user.role.name in elevated_roles
+            and (payload.role_name is not None or payload.is_active is not None)
+        )
+    ):
+        raise HTTPException(status_code=403, detail="Only super admin can manage admin accounts")
 
     if payload.first_name is not None:
         user.first_name = payload.first_name

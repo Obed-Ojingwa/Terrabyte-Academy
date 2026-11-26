@@ -86,19 +86,21 @@ export default function AdminStudentsPage() {
                     <div className="font-semibold text-slate-950">{user.first_name} {user.last_name}</div>
                     <div className="mt-1 text-sm text-slate-600">{user.email}</div>
                     <div className="mt-2 text-xs uppercase tracking-wide text-slate-500">Role: {user.role?.name || "student"}</div>
-                    <label className="mt-3 block text-sm text-slate-600">
-                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Assign role</span>
-                      <select
-                        value={user.role?.name || "student"}
-                        onChange={(event) => updateMutation.mutate({ userId: user.id, roleName: event.target.value })}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950"
-                      >
-                        <option value="student">Student</option>
-                        <option value="tutor">Tutor</option>
-                        <option value="admin">Admin</option>
-                        <option value="super_admin">Super Admin</option>
-                      </select>
-                    </label>
+                    {["admin", "super_admin"].includes(user.role?.name ?? "") ? (
+                      <p className="mt-3 text-xs text-slate-500">Elevated accounts can only be managed by a super admin.</p>
+                    ) : (
+                      <label className="mt-3 block text-sm text-slate-600">
+                        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Assign role</span>
+                        <select
+                          value={user.role?.name || "student"}
+                          onChange={(event) => updateMutation.mutate({ userId: user.id, roleName: event.target.value })}
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950"
+                        >
+                          <option value="student">Student</option>
+                          <option value="tutor">Tutor</option>
+                        </select>
+                      </label>
+                    )}
                     <div className="mt-4 flex gap-2">
                       <button onClick={() => updateMutation.mutate({ userId: user.id, isActive: !user.is_active })} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white ${user.is_active ? "bg-red-600" : "bg-green-600"}`}>
                         <Ban size={15} /> {user.is_active ? "Block account" : "Unblock account"}

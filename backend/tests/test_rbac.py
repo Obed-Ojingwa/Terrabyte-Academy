@@ -6,7 +6,9 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import deps
+from app.api.v1 import users as users_api
 from app.models.user import Permission, Role, User
+from app.schemas.auth import UserUpdateRequest
 from app.schemas.course import CourseCreate, CourseUpdate
 from app.services.course_service import CourseService
 
@@ -63,6 +65,28 @@ def test_admin_course_permission_rejects_tutors():
 
     with pytest.raises(HTTPException) as error:
         asyncio.run(deps.require_admin(current_user=user))
+
+    assert error.value.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("target_role", "updates"),
+    [
+        ("student", {"role_name": "admin"}),
+        ("admin", {"role_name": "student"}),
+        ("super_admin", {"is_active": False}),
+    ],
+)
+def test_non_superadmin_cannot_manage_admin_accounts(target_role, updates):
+    target_user = SimpleNamespace(role=SimpleNamespace(name=target_role))
+    service = FakeDB(FakeResult(target_user))
+    current_user = SimpleNamespace(role=SimpleNamespace(name="admin"))
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(
+            users_api.update_user(
+                str(uuid4()), UserUpdateRequest(**updates), current_user=current_user, db=service
+            )
+        )
 
     assert error.value.status_code == 403
 
