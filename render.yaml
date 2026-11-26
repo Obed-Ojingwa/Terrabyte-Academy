@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://www.terrabyte.ng,https://terrabyte.ng,https://terrabyte-acad.vercel.app,http://localhost:3000
+        value: https://www.terrabyte.ng,https://terrabyte.ng,https://academy.terrabyte.ng,https://terrabyte-acad.vercel.app,http://localhost:3000,http://127.0.0.1:3000
       - key: TRUSTED_HOSTS
         value: terrabyte-acad-backend.onrender.com,terrabyte-academy.onrender.com,localhost,127.0.0.1
       - key: REDIS_URL

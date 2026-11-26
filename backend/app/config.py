@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Terrabyte Academy"
     DEBUG: bool = False
     SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
-    ALLOWED_ORIGINS: str = "https://terrabyte-acad.vercel.app,https://terrabyte-academy.onrender.com,https://www.terrabyte.ng"
+    ALLOWED_ORIGINS: str = "https://terrabyte-acad.vercel.app,https://terrabyte-academy.onrender.com,https://www.terrabyte.ng,https://academy.terrabyte.ng,http://localhost:3000,http://127.0.0.1:3000"
     TRUSTED_HOSTS: str = "localhost,127.0.0.1,testserver,terrabyte-acad.vercel.app,terrabyte-academy.onrender.com"
     LOG_LEVEL: str = "INFO"
 
