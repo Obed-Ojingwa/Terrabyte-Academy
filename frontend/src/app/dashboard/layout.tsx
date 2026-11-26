@@ -1,7 +1,9 @@
 "use client";
+import axios from "axios";
 import { useAuthStore } from "@/store/authStore";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import Sidebar from "@/components/ui/Sidebar";
 
@@ -27,10 +29,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const verifySession = async () => {
       try {
         await api.get("/users/me");
-      } catch {
+      } catch (error) {
         if (!isMounted) return;
-        logout();
-        router.replace("/auth/login");
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          logout();
+          router.replace("/auth/login");
+          return;
+        }
+        toast.error("Unable to verify your session. Please try again.");
       }
     };
 
