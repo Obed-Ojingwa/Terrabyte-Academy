@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Users } from "lucide-react";
@@ -116,7 +117,13 @@ export default function AdminCoursesPage() {
       setForm(emptyForm());
       setThumbnailUrl("");
     },
-    onError: () => toast.error("Unable to create course"),
+    onError: (error) => {
+      const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
+      const validationErrors = Array.isArray(detail)
+        ? detail.map((issue) => issue?.msg).filter((message): message is string => typeof message === "string")
+        : [];
+      toast.error(typeof detail === "string" ? detail : validationErrors.join("; ") || "Unable to create course");
+    },
   });
 
   const updateMutation = useMutation({

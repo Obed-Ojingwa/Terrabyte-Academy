@@ -10,8 +10,8 @@ import Sidebar from "@/components/ui/Sidebar";
 const roleRouteMap: Record<string, RegExp[]> = {
   student: [/^\/dashboard\/student(\/|$)/],
   tutor: [/^\/dashboard\/tutor(\/|$)/],
-  admin: [/^\/dashboard\/admin(\/|$)/],
-  super_admin: [/^\/dashboard\/superadmin(\/|$)/, /^\/dashboard\/admin\/(payments|applications|courses)(\/|$)/],
+  admin: [/^\/dashboard\/admin(\/|$)/, /^\/dashboard\/tutor\/exams$/],
+  super_admin: [/^\/dashboard\/superadmin(\/|$)/, /^\/dashboard\/admin\/(payments|applications|courses)(\/|$)/, /^\/dashboard\/tutor\/exams$/],
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

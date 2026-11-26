@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ClipboardCheck, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import type { Exam, ExamAttempt, ExamChoice, ExamQuestion, ExamQuestionType, ManagementExam } from "@/types/exam";
@@ -115,7 +116,13 @@ export default function TutorExamsPage() {
       setExamId(exam.id);
       setNewExamDraft({ title: "", duration_min: "60", max_attempts: "1", available_from: "", available_until: "" });
     },
-    onError: () => toast.error("Unable to create exam"),
+    onError: (error) => {
+      const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
+      const validationErrors = Array.isArray(detail)
+        ? detail.map((issue) => issue?.msg).filter((message): message is string => typeof message === "string")
+        : [];
+      toast.error(typeof detail === "string" ? detail : validationErrors.join("; ") || "Unable to create exam");
+    },
   });
   const updateExamMutation = useMutation({
     mutationFn: async () => api.put(`/exams/${examId}`, {
