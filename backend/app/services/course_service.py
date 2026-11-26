@@ -1,5 +1,6 @@
 import re
 from typing import Dict, List, Optional
+from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload, selectinload
@@ -88,7 +89,7 @@ class CourseService:
         total = (await self.db.execute(count_query)).scalar_one()
 
         paged_query = base_query.offset((page - 1) * page_size).limit(page_size)
-        courses = (await self.db.execute(paged_query)).scalars().all()
+        courses = (await self.db.execute(paged_query)).unique().scalars().all()
         response = CourseListResponse(
             items=[_course_catalog_response(c) for c in courses],
             total=total,
@@ -153,7 +154,7 @@ class CourseService:
         )
         popular_query = (
             select(Course)
-            .join(enrollment_count_subq, Course.id == enrollment_count_subq.c.course_id)
+            .outerjoin(enrollment_count_subq, Course.id == enrollment_count_subq.c.course_id)
             .options(
                 joinedload(Course.tutor),
                 selectinload(Course.modules)
@@ -161,7 +162,10 @@ class CourseService:
                 .selectinload(Lesson.materials),
             )
             .where(Course.is_published == True)
-            .order_by(enrollment_count_subq.c.enrollment_count.desc(), Course.created_at.desc())
+            .order_by(
+                func.coalesce(enrollment_count_subq.c.enrollment_count, 0).desc(),
+                Course.created_at.desc(),
+            )
             .limit(limit)
         )
         result = await self.db.execute(popular_query)
@@ -183,13 +187,13 @@ class CourseService:
             courses = result.scalars().all()
         return [CourseResponse.model_validate(course) for course in courses]
 
-    async def get_course(self, course_id: str) -> CourseResponse:
+    async def get_course(self, course_id: UUID) -> CourseResponse:
         result = await self.db.execute(
             select(Course)
             .options(joinedload(Course.tutor), joinedload(Course.modules).joinedload(Module.lessons).joinedload(Lesson.materials))
             .where(Course.id == course_id, Course.is_published.is_(True))
         )
-        course = result.scalar_one_or_none()
+        course = result.unique().scalar_one_or_none()
         if not course:
             raise HTTPException(status_code=404, detail="Course not found")
         return _course_catalog_response(course)

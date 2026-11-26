@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
@@ -34,7 +36,7 @@ async def list_my_courses(current_user=Depends(get_current_user), db: AsyncSessi
     return await CourseService(db).list_manageable_courses(current_user)
 
 @router.get("/{course_id}", response_model=CourseResponse)
-async def get_course(course_id: str, db: AsyncSession = Depends(get_db)):
+async def get_course(course_id: UUID, db: AsyncSession = Depends(get_db)):
     return await CourseService(db).get_course(course_id)
 
 @router.post("/", response_model=CourseResponse, status_code=201)

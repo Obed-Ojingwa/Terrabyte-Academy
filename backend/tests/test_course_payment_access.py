@@ -13,6 +13,7 @@ from app.database import Base
 from app.models.course import Course, Lesson, Material, Module
 from app.models.enrollment import Enrollment
 from app.models.user import Role, User
+from app.schemas.course import CourseCreate
 from app.services.course_access_service import require_course_access
 from app.services.course_service import CourseService, _course_catalog_response
 
@@ -63,10 +64,11 @@ def test_popular_courses_aggregate_enrollments_before_loading_tutor():
     sql = str(db.statements[0].compile(dialect=postgresql.dialect()))
     assert "GROUP BY enrollments.course_id" in sql
     assert "GROUP BY courses.id" not in sql
-    assert "ORDER BY anon_1.enrollment_count DESC" in sql
+    assert "LEFT OUTER JOIN" in sql
+    assert "coalesce(anon_1.enrollment_count" in sql.lower()
 
 
-def test_popular_courses_eager_load_response_relationships():
+def test_course_creation_catalog_listing_details_and_featured_flow():
     async def run():
         engine = create_async_engine("sqlite+aiosqlite:///:memory:")
         tables = [
@@ -91,6 +93,14 @@ def test_popular_courses_eager_load_response_relationships():
                 last_name="Lovelace",
                 role=role,
             )
+            admin_role = Role(name="admin")
+            admin = User(
+                email="admin@example.com",
+                password_hash="test-hash",
+                first_name="Grace",
+                last_name="Hopper",
+                role=admin_role,
+            )
             lesson = Lesson(title="Getting started", position=1)
             course = Course(
                 title="GIS Fundamentals",
@@ -100,7 +110,13 @@ def test_popular_courses_eager_load_response_relationships():
                 tutor=tutor,
                 modules=[Module(title="Introduction", position=1, lessons=[lesson])],
             )
-            session.add(course)
+            draft_course = Course(
+                title="Unpublished draft",
+                slug="unpublished-draft",
+                mode="online",
+                is_published=False,
+            )
+            session.add_all([course, draft_course, admin])
             await session.flush()
             session.add(
                 Enrollment(
@@ -112,9 +128,32 @@ def test_popular_courses_eager_load_response_relationships():
             )
             await session.commit()
 
-            courses = await CourseService(session).list_popular_courses()
+            service = CourseService(session)
+            created_course = await service.create_course(
+                CourseCreate(title="New GIS Course", mode="online", is_published=True),
+                admin,
+            )
+            featured = await service.list_popular_courses()
+            catalog = await service.list_courses(
+                search=None,
+                category=None,
+                mode=None,
+                level=None,
+                sort_by=None,
+                page=1,
+                page_size=10,
+            )
+            details = await service.get_course(course.id)
+            manageable = await service.list_manageable_courses(admin)
 
-            assert courses[0].modules[0].lessons[0].title == "Getting started"
+            assert [item.id for item in featured] == [course.id, created_course.id]
+            assert catalog.total == 2
+            assert {item.id for item in catalog.items} == {course.id, created_course.id}
+            assert details.modules[0].lessons[0].title == "Getting started"
+            assert {item.id for item in manageable} == {course.id, created_course.id, draft_course.id}
+            with pytest.raises(HTTPException) as error:
+                await service.get_course(draft_course.id)
+            assert error.value.status_code == 404
 
         await engine.dispose()
 
