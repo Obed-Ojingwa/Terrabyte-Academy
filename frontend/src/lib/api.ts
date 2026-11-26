@@ -5,7 +5,7 @@ const isLocalDevelopment = typeof window !== "undefined"
   && ["localhost", "127.0.0.1"].includes(window.location.hostname);
 const fallbackBaseUrl = isLocalDevelopment
   ? "http://localhost:8000/api/v1"
-  : "https://terrabyte-acad-backend.onrender.com/api/v1";
+  : "https://terrabyte-academy.onrender.com/api/v1";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || fallbackBaseUrl,
