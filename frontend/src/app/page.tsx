@@ -38,7 +38,7 @@ const imageCollage = [
 const stats = [
   { value: "2,400+", label: "Students trained", icon: UsersRound },
   { value: "48", label: "Courses offered", icon: BookOpen },
-  { value: "95%", label: "Completion rate", icon: BadgeCheck },
+  { value: "100%", label: "Completion rate", icon: BadgeCheck },
   { value: "100%", label: "Career focused", icon: GraduationCap },
 ];
 

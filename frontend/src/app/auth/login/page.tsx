@@ -32,7 +32,7 @@ export default function LoginPage() {
           </div>
         </div>
         <div className="relative z-10 grid grid-cols-3 gap-4">
-          {[{n:"2,400+",l:"Students"},{n:"48",l:"Courses"},{n:"96%",l:"Completion"}].map(s=>(
+          {[{n:"2,400+",l:"Students"},{n:"48",l:"Courses"},{n:"100%",l:"Completion"}].map(s=>(
             <div key={s.l} className="bg-white/5 border border-white/10 rounded-xl p-4"><p className="text-white font-black text-xl">{s.n}</p><p className="text-white/40 text-xs mt-0.5">{s.l}</p></div>
           ))}
         </div>

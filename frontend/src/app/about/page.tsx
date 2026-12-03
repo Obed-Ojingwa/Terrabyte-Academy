@@ -99,7 +99,7 @@ export default function AboutPage() {
       <section className="py-20 px-6 md:px-12 border-t border-slate-200/60">
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[{ value: "2,400+", label: "Students Trained" },{ value: "48", label: "Courses Offered" },{ value: "96%", label: "Completion Rate" },{ value: "412", label: "Certificates Issued" }].map((s) => (
+            {[{ value: "2,400+", label: "Students Trained" },{ value: "48", label: "Courses Offered" },{ value: "100%", label: "Completion Rate" },{ value: "412", label: "Certificates Issued" }].map((s) => (
               <div key={s.label}>
                 <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#5ba3e8] to-[#1a6ebf] mb-1">{s.value}</p>
                 <p className="text-slate-600 text-sm">{s.label}</p>
