@@ -39,28 +39,27 @@ async def get_event(event_id: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/", response_model=EventResponse, status_code=201)
 async def create_event(payload: EventCreate, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    # Allow admins and tutors to create events. If course_id provided, ensure tutor is assigned to course.
+    role_name = current_user.role.name
+    if role_name not in {"super_admin", "admin", "tutor"}:
+        raise HTTPException(status_code=403, detail="Not authorized to create events")
+    if role_name == "tutor" and payload.course_id is None:
+        raise HTTPException(status_code=403, detail="Tutors can only create events for their courses")
+
     if payload.course_id is not None:
         course_result = await db.execute(select(Course).where(Course.id == payload.course_id))
         course = course_result.scalar_one_or_none()
         if not course:
             raise HTTPException(status_code=404, detail="Course not found")
-        if current_user.role.name not in {"super_admin", "admin"}:
+        if role_name not in {"super_admin", "admin"}:
             if current_user.role.name != "tutor" or course.tutor_id != current_user.id:
                 raise HTTPException(status_code=403, detail="Not authorized to create event for this course")
 
-    if current_user.role.name in {"super_admin", "admin"}:
-        created_by = current_user.id
-    else:
-        # tutors create events for their courses
-        created_by = current_user.id
-
-    event = Event(**payload.model_dump(), created_by=created_by)
+    event = Event(**payload.model_dump(), created_by=current_user.id)
     db.add(event)
     await db.commit()
     await db.refresh(event)
     # invalidate cache
-    _events_cache.delete("events:list")
+    _events_cache.clear()
     return event
 
 
@@ -87,7 +86,7 @@ async def update_event(event_id: str, payload: EventUpdate, current_user=Depends
 
     await db.commit()
     await db.refresh(event)
-    _events_cache.delete("events:list")
+    _events_cache.clear()
     return event
 
 
@@ -99,3 +98,4 @@ async def delete_event(event_id: str, current_user=Depends(require_admin), db: A
         raise HTTPException(status_code=404, detail="Event not found")
     await db.delete(event)
     await db.commit()
+    _events_cache.clear()

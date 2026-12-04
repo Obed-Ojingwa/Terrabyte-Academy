@@ -11,7 +11,7 @@ const roleRouteMap: Record<string, RegExp[]> = {
   student: [/^\/dashboard\/student(\/|$)/],
   tutor: [/^\/dashboard\/tutor(\/|$)/],
   admin: [/^\/dashboard\/admin(\/|$)/, /^\/dashboard\/tutor\/exams$/],
-  super_admin: [/^\/dashboard\/superadmin(\/|$)/, /^\/dashboard\/admin\/(payments|applications|courses)(\/|$)/, /^\/dashboard\/tutor\/exams$/],
+  super_admin: [/^\/dashboard\/superadmin(\/|$)/, /^\/dashboard\/admin\/(payments|applications|courses|content|blog|events)(\/|$)/, /^\/dashboard\/tutor\/exams$/],
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

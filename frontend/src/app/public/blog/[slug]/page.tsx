@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/api";
+import PublicHeader from "@/components/ui/PublicHeader";
+
+export default function BlogPostPage() {
+  const params = useParams();
+  const slugValue = params?.slug;
+  const slug = Array.isArray(slugValue) ? slugValue[0] : slugValue;
+  const { data: post, isLoading, isError } = useQuery({
+    queryKey: ["public-blog-post", slug],
+    queryFn: async () => (await api.get(`/blog/${encodeURIComponent(slug ?? "")}`)).data,
+    enabled: Boolean(slug),
+  });
+
+  return (
+    <div className="page-light min-h-screen px-6 pb-20 pt-24 text-slate-950">
+      <PublicHeader />
+      <main className="mx-auto max-w-3xl">
+        <Link href="/public/blog" className="text-sm font-semibold text-brand-600 hover:underline">← Back to blog</Link>
+        {isLoading ? (
+          <div className="mt-8 h-72 animate-pulse rounded-3xl bg-slate-200" />
+        ) : isError || !post ? (
+          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-8">
+            <h1 className="text-2xl font-bold">Article unavailable</h1>
+            <p className="mt-2 text-slate-600">This article may have been unpublished or removed.</p>
+          </div>
+        ) : (
+          <article className="mt-8">
+            {post.cover_url && <img src={post.cover_url} alt="" className="mb-8 max-h-[28rem] w-full rounded-3xl object-cover" />}
+            <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">{post.category || "Terrabyte Academy"}</p>
+            <h1 className="mt-3 text-4xl font-black tracking-tight">{post.title}</h1>
+            {post.excerpt && <p className="mt-5 text-lg text-slate-600">{post.excerpt}</p>}
+            <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-slate-800">{post.content}</div>
+          </article>
+        )}
+      </main>
+    </div>
+  );
+}

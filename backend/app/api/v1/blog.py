@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -23,12 +25,29 @@ async def list_posts(db: AsyncSession = Depends(get_db)):
     return posts
 
 
+@router.get("/manage", response_model=list[BlogPostResponse])
+async def list_posts_for_management(
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(BlogPost)
+        .options(joinedload(BlogPost.author))
+        .order_by(BlogPost.created_at.desc())
+    )
+    return result.scalars().all()
+
+
 @router.get("/{slug}", response_model=BlogPostResponse)
 async def get_post(slug: str, db: AsyncSession = Depends(get_db)):
     cached = _blog_cache.get(f"blog:{slug}")
     if cached is not None:
         return cached
-    result = await db.execute(select(BlogPost).options(joinedload(BlogPost.author)).where(BlogPost.slug == slug))
+    result = await db.execute(
+        select(BlogPost)
+        .options(joinedload(BlogPost.author))
+        .where(BlogPost.slug == slug, BlogPost.is_published.is_(True))
+    )
     post = result.scalar_one_or_none()
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
@@ -38,10 +57,15 @@ async def get_post(slug: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/", response_model=BlogPostResponse, status_code=201)
 async def create_post(payload: BlogPostCreate, current_user=Depends(require_admin), db: AsyncSession = Depends(get_db)):
-    post = BlogPost(**payload.model_dump(), author_id=current_user.id)
+    post = BlogPost(
+        **payload.model_dump(),
+        author_id=current_user.id,
+        published_at=datetime.utcnow() if payload.is_published else None,
+    )
     db.add(post)
     await db.commit()
     await db.refresh(post)
+    _blog_cache.clear()
     return post
 
 
@@ -51,10 +75,16 @@ async def update_post(slug: str, payload: BlogPostUpdate, current_user=Depends(r
     post = result.scalar_one_or_none()
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
         setattr(post, field, value)
+    if post.is_published and post.published_at is None:
+        post.published_at = datetime.utcnow()
+    elif not post.is_published:
+        post.published_at = None
     await db.commit()
     await db.refresh(post)
+    _blog_cache.clear()
     return post
 
 
@@ -66,3 +96,4 @@ async def delete_post(slug: str, current_user=Depends(require_admin), db: AsyncS
         raise HTTPException(status_code=404, detail="Post not found")
     await db.delete(post)
     await db.commit()
+    _blog_cache.clear()
