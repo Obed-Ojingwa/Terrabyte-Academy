@@ -1,7 +1,14 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import Any, List, Literal, Optional
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+CourseMode = Literal["online", "physical", "private"]
+
+
+def normalize_course_mode(value: str) -> str:
+    normalized = value.strip().lower()
+    return "physical" if normalized == "offline" else normalized
 
 
 class CourseTutorSummary(BaseModel):
@@ -57,7 +64,7 @@ class CourseCreate(BaseModel):
     title: str
     description: Optional[str] = None
     price: float = 0
-    mode: str
+    mode: CourseMode
     category: Optional[str] = None
     level: Optional[str] = None
     duration_weeks: Optional[int] = Field(default=None, ge=1)
@@ -71,12 +78,17 @@ class CourseCreate(BaseModel):
     thumbnail_url: Optional[str] = None
     tutor_id: Optional[UUID] = None
 
+    @field_validator("mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value: Any) -> Any:
+        return normalize_course_mode(value) if isinstance(value, str) else value
+
 
 class CourseUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     price: Optional[float] = None
-    mode: Optional[str] = None
+    mode: Optional[CourseMode] = None
     category: Optional[str] = None
     level: Optional[str] = None
     duration_weeks: Optional[int] = Field(default=None, ge=1)
@@ -89,6 +101,11 @@ class CourseUpdate(BaseModel):
     is_published: Optional[bool] = None
     thumbnail_url: Optional[str] = None
     tutor_id: Optional[UUID] = None
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value: Any) -> Any:
+        return normalize_course_mode(value) if isinstance(value, str) else value
 
 
 class MaterialResponse(BaseModel):
@@ -135,6 +152,11 @@ class CourseResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value: Any) -> Any:
+        return normalize_course_mode(value) if isinstance(value, str) else value
 
 
 class ModuleCreate(BaseModel):

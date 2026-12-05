@@ -23,7 +23,7 @@ import {
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourses, usePopularCourses } from "@/hooks/useCourses";
 import { formatCurrency } from "@/lib/utils";
-import type { Course } from "@/types/course";
+import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
 
 const heroImage =
@@ -50,7 +50,7 @@ const features = [
   },
   {
     title: "Flexible learning",
-    description: "Choose an online, in-person, or hybrid learning experience.",
+    description: "Choose an online, in-person, or private learning experience.",
     icon: Clock3,
   },
   {
@@ -121,7 +121,7 @@ const faqs = [
   {
     question: "What learning options are available?",
     answer:
-      "Course delivery can be online, in person, or hybrid. Check the course details for the available learning mode.",
+      "Course delivery can be online, in person, or private. Check the course details for the available learning mode.",
   },
   {
     question: "How long does a course take?",
@@ -220,7 +220,7 @@ function FeaturedCourseCard({ course }: { course: Course }) {
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-2 flex items-center gap-2 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1"><MonitorPlay size={14} /> {course.mode}</span>
+          <span className="inline-flex items-center gap-1"><MonitorPlay size={14} /> {courseModeLabel(course.mode)}</span>
           {course.duration_weeks ? (
             <span className="inline-flex items-center gap-1"><Clock3 size={14} /> {course.duration_weeks} weeks</span>
           ) : null}

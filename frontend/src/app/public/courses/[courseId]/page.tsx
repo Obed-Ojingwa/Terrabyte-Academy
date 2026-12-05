@@ -10,6 +10,7 @@ import { useCourse } from "@/hooks/useCourses";
 import api from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
+import { courseModeLabel } from "@/types/course";
 
 type CourseModuleLesson = {
   id: string;
@@ -92,7 +93,7 @@ export default function CourseDetailPage() {
                   <span className="h-1 w-1 rounded-full bg-slate-300" />
                   <span>{course.level || "All levels"}</span>
                   <span className="h-1 w-1 rounded-full bg-slate-300" />
-                  <span>{course.mode}</span>
+                  <span>{courseModeLabel(course.mode)}</span>
                 </div>
                 <h2 className="mt-4 text-4xl font-black tracking-tight text-slate-950">{course.title}</h2>
                 <p className="mt-4 max-w-2xl text-slate-600 leading-7">{course.description || "No description available for this course."}</p>
@@ -210,7 +211,7 @@ export default function CourseDetailPage() {
                     <p className="text-sm font-semibold text-slate-500 uppercase tracking-[0.25em]">Ready to apply?</p>
                     <p className="mt-2 text-3xl font-black text-slate-950">{freeCourse ? "Free course" : formatCurrency(course.price)}</p>
                   </div>
-                  <div className="rounded-full bg-brand-500 px-3 py-2 text-sm font-semibold text-white">{course.mode}</div>
+                  <div className="rounded-full bg-brand-500 px-3 py-2 text-sm font-semibold text-white">{courseModeLabel(course.mode)}</div>
                 </div>
                 <div className="mt-6">
                   {!user || user.role.name !== "student" ? (
@@ -255,7 +256,7 @@ export default function CourseDetailPage() {
                   <p><strong className="text-slate-900">Category:</strong> {course.category || "None"}</p>
                   <p><strong className="text-slate-900">Level:</strong> {course.level || "Beginner"}</p>
                   <p><strong className="text-slate-900">Created on:</strong> {formatDate(course.created_at)}</p>
-                  <p><strong className="text-slate-900">Course mode:</strong> {course.mode}</p>
+                  <p><strong className="text-slate-900">Course mode:</strong> {courseModeLabel(course.mode)}</p>
                   <p><strong className="text-slate-900">Published:</strong> {formatDate(course.created_at)}</p>
                 </div>
               </div>
