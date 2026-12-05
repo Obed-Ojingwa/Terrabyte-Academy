@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 import { BookOpen, Layers, PlayCircle, Plus, Pencil, Trash2, DownloadCloud } from "lucide-react";
 import MediaUploader from "@/components/uploads/MediaUploader";
 import { downloadProtectedFile } from "@/lib/download";
+import { courseModeLabel } from "@/types/course";
 
 export default function TutorCoursesPage() {
   const queryClient = useQueryClient();
@@ -112,7 +113,7 @@ export default function TutorCoursesPage() {
               {courses.map((course: any) => (
                 <button key={course.id} onClick={() => setSelectedCourseId(course.id)} className={`w-full rounded-2xl border p-3 text-left ${selectedCourseId === course.id ? "border-brand-500 bg-brand-500/10" : "border-slate-200 bg-slate-50"}`}>
                   <div className="font-semibold text-slate-950">{course.title}</div>
-                  <div className="mt-1 text-xs text-slate-500">{course.category || "General"} • {course.mode}</div>
+                  <div className="mt-1 text-xs text-slate-500">{course.category || "General"} • {courseModeLabel(course.mode)}</div>
                 </button>
               ))}
             </div>

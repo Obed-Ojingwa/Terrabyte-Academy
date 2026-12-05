@@ -7,7 +7,7 @@ import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Users } from "lucide-react";
 import MediaUploader from "@/components/uploads/MediaUploader";
-import { CourseMaterialResponse, StudentCourseProgress } from "@/types/course";
+import { CourseMaterialResponse, courseModeLabel, StudentCourseProgress } from "@/types/course";
 import { downloadProtectedFile } from "@/lib/download";
 
 type AdminCourse = {
@@ -247,9 +247,9 @@ export default function AdminCoursesPage() {
             <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950" placeholder="Category" />
             <input value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950" placeholder="Level" />
             <select value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950">
-              <option value="online">Online</option>
-              <option value="offline">Offline</option>
-              <option value="hybrid">Hybrid</option>
+              <option value="online">Online class</option>
+              <option value="physical">Physical class</option>
+              <option value="private">Private class</option>
             </select>
             <input value={form.duration_weeks} onChange={(e) => setForm({ ...form, duration_weeks: e.target.value })} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950" placeholder="Duration in weeks (optional)" type="number" min="1" />
             <label className="text-xs font-medium text-slate-600">
@@ -305,7 +305,7 @@ export default function AdminCoursesPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="font-semibold">{course.title}</div>
-                      <div className="mt-1 text-xs text-slate-500">{course.category || "General"} • {course.mode}</div>
+                      <div className="mt-1 text-xs text-slate-500">{course.category || "General"} • {courseModeLabel(course.mode)}</div>
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${course.is_published ? "bg-green-500/10 text-green-600" : "bg-yellow-500/10 text-amber-600"}`}>
                       {course.is_published ? "Published" : "Draft"}
@@ -345,7 +345,7 @@ export default function AdminCoursesPage() {
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Course</p>
                 <p className="mt-2 text-sm font-semibold text-slate-950">{selectedCourse.title}</p>
-                <p className="mt-1 text-sm text-slate-600">{selectedCourse.category || "Category not set"} • {selectedCourse.mode}</p>
+                <p className="mt-1 text-sm text-slate-600">{selectedCourse.category || "Category not set"} • {courseModeLabel(selectedCourse.mode)}</p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-500">Current tutor</p>

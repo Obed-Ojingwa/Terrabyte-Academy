@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Course } from "@/types/course";
+import { Course, courseModeLabel } from "@/types/course";
 import { formatCurrency } from "@/lib/utils";
 import { Clock, Monitor, MapPin, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const modeIcons: Record<string, typeof Monitor> = { online: Monitor, physical: MapPin, private: User };
+const modeIcons: Record<string, typeof Monitor> = { online: Monitor, offline: MapPin, physical: MapPin, private: User };
 const levelColors: Record<string, string> = { beginner: "bg-green-500/10 text-green-400", intermediate: "bg-yellow-500/10 text-yellow-400", advanced: "bg-red-500/10 text-red-400" };
 
 export default function CourseCard({ course }: { course: Course }) {
@@ -20,7 +20,7 @@ export default function CourseCard({ course }: { course: Course }) {
         <div className="p-5">
           <h3 className="font-bold text-white text-sm leading-snug mb-3 line-clamp-2 group-hover:text-brand-300 transition-colors">{course.title}</h3>
           <div className="flex items-center gap-3 text-[11px] text-white/35 mb-4">
-            <span className="flex items-center gap-1"><ModeIcon size={11} /> {course.mode}</span>
+            <span className="flex items-center gap-1"><ModeIcon size={11} /> {courseModeLabel(course.mode)}</span>
             {course.duration_weeks && <span className="flex items-center gap-1"><Clock size={11} /> {course.duration_weeks}w</span>}
           </div>
           <div className="flex items-center justify-between pt-4 border-t border-white/[0.06]">

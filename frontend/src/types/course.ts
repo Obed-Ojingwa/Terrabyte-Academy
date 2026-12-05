@@ -5,6 +5,22 @@ export interface CourseTutor {
   avatar_url?: string;
 }
 
+export function courseModeLabel(mode: string | null | undefined): string {
+  switch (mode?.toLowerCase()) {
+    case "online":
+      return "Online class";
+    case "physical":
+    case "offline":
+      return "Physical class";
+    case "private":
+      return "Private class";
+    case "hybrid":
+      return "Hybrid class";
+    default:
+      return mode || "Online class";
+  }
+}
+
 export interface Course {
   id: string;
   title: string;

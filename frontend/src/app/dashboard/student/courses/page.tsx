@@ -8,6 +8,7 @@ import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import { BookOpen, Layers, PlayCircle, Clock3, Search, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { courseModeLabel } from "@/types/course";
 
 export default function StudentCoursesPage() {
   const router = useRouter();
@@ -182,7 +183,7 @@ export default function StudentCoursesPage() {
                       <div>
                         <h3 className="font-semibold text-slate-950">{course.title}</h3>
                         <div className="mt-1 text-xs text-slate-500">
-                          {course.category || "General"} • {course.mode}
+                          {course.category || "General"} • {courseModeLabel(course.mode)}
                         </div>
                       </div>
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
@@ -263,7 +264,7 @@ export default function StudentCoursesPage() {
                         >
                           <div className="font-semibold text-slate-950">{course.title}</div>
                           <div className="mt-1 text-xs text-slate-500">
-                            {course.category || "General"} • {course.mode}
+                            {course.category || "General"} • {courseModeLabel(course.mode)}
                           </div>
                         </button>
                         <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${

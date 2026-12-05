@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from app.models.course import Course, Module, Lesson
 from app.models.enrollment import Enrollment
 from app.models.user import Role, User
-from app.schemas.course import CourseCreate, CourseListResponse, CourseResponse, CourseUpdate
+from app.schemas.course import CourseCreate, CourseListResponse, CourseResponse, CourseUpdate, normalize_course_mode
 from app.core.cache import TTLCache
 
 
@@ -56,7 +56,10 @@ class CourseService:
         if category:
             base_query = base_query.where(Course.category == category)
         if mode:
-            base_query = base_query.where(Course.mode == mode)
+            if mode == "physical":
+                base_query = base_query.where(Course.mode.in_(("physical", "offline")))
+            else:
+                base_query = base_query.where(Course.mode == mode)
         if level:
             base_query = base_query.where(Course.level == level)
 
@@ -129,7 +132,7 @@ class CourseService:
         return {
             "categories": [c for c in categories if c],
             "levels": [l for l in levels if l],
-            "modes": [m for m in modes if m],
+            "modes": sorted({normalize_course_mode(m) for m in modes if m}),
         }
 
     async def list_manageable_courses(self, user) -> list[CourseResponse]:

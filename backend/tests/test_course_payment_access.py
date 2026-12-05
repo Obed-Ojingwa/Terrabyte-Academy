@@ -116,7 +116,13 @@ def test_course_creation_catalog_listing_details_and_featured_flow():
                 mode="online",
                 is_published=False,
             )
-            session.add_all([course, draft_course, admin])
+            legacy_physical_course = Course(
+                title="Legacy offline course",
+                slug="legacy-offline-course",
+                mode="offline",
+                is_published=True,
+            )
+            session.add_all([course, draft_course, legacy_physical_course, admin])
             await session.flush()
             session.add(
                 Enrollment(
@@ -145,12 +151,27 @@ def test_course_creation_catalog_listing_details_and_featured_flow():
             )
             details = await service.get_course(course.id)
             manageable = await service.list_manageable_courses(admin)
+            physical_catalog = await service.list_courses(
+                search=None,
+                category=None,
+                mode="physical",
+                level=None,
+                sort_by=None,
+                page=1,
+                page_size=10,
+            )
+            legacy_details = await service.get_course(legacy_physical_course.id)
+            filters = await service.get_course_filters()
 
-            assert [item.id for item in featured] == [course.id, created_course.id]
-            assert catalog.total == 2
-            assert {item.id for item in catalog.items} == {course.id, created_course.id}
+            assert {item.id for item in featured} == {course.id, created_course.id, legacy_physical_course.id}
+            assert catalog.total == 3
+            assert {item.id for item in catalog.items} == {course.id, created_course.id, legacy_physical_course.id}
             assert details.modules[0].lessons[0].title == "Getting started"
-            assert {item.id for item in manageable} == {course.id, created_course.id, draft_course.id}
+            assert {item.id for item in manageable} == {course.id, created_course.id, draft_course.id, legacy_physical_course.id}
+            assert [item.id for item in physical_catalog.items] == [legacy_physical_course.id]
+            assert legacy_details.mode == "physical"
+            assert "physical" in filters["modes"]
+            assert "offline" not in filters["modes"]
             with pytest.raises(HTTPException) as error:
                 await service.get_course(draft_course.id)
             assert error.value.status_code == 404
@@ -158,6 +179,18 @@ def test_course_creation_catalog_listing_details_and_featured_flow():
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_course_mode_values_normalize_offline_legacy_alias():
+    from app.schemas.course import CourseCreate, CourseUpdate
+
+    assert CourseCreate(title="In-person GIS", mode="offline").mode == "physical"
+    assert CourseUpdate(mode="offline").mode == "physical"
+
+    with pytest.raises(ValueError):
+        CourseCreate(title="Unsupported delivery", mode="hybrid")
+    with pytest.raises(ValueError):
+        CourseCreate(title="Invalid delivery", mode=42)
 
 
 def test_active_enrollment_grants_course_access():
