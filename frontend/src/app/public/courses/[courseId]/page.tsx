@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "react-hot-toast";
-import { ArrowLeft, BookOpen, Clock3, Layers, MapPin, User } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock3, Layers, User } from "lucide-react";
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourse } from "@/hooks/useCourses";
 import api from "@/lib/api";
@@ -27,6 +28,7 @@ type CourseModule = {
 export default function CourseDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(null);
   const { user } = useAuthStore();
   const { data: enrollments = [] } = useQuery({
     queryKey: ["my-enrollments"],
@@ -49,6 +51,7 @@ export default function CourseDetailPage() {
   });
 
   const freeCourse = course?.price === 0;
+  const hasThumbnail = Boolean(course?.thumbnail_url && course.thumbnail_url !== failedThumbnailUrl);
   const existingApplication = enrollments.find(
     (enrollment: { course_id?: string; course?: { id?: string }; status?: string }) =>
       (enrollment.course_id || enrollment.course?.id) === courseId && enrollment.status !== "rejected",
@@ -86,7 +89,38 @@ export default function CourseDetailPage() {
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[1.5fr_0.7fr]">
-            <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+              <div className="-mx-8 -mt-8 mb-8">
+                <div className="relative aspect-[16/8] overflow-hidden bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 sm:aspect-[16/7]">
+                  {hasThumbnail ? (
+                    <img
+                      src={course.thumbnail_url}
+                      alt={`${course.title} course thumbnail`}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      onError={() => setFailedThumbnailUrl(course.thumbnail_url ?? null)}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(ellipse_at_70%_20%,rgba(59,130,246,0.35),transparent_45%)]">
+                      <BookOpen size={64} strokeWidth={1} className="text-white/30" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/10" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                    <div className="mb-3 flex flex-wrap gap-2">
+                      <span className="rounded-full border border-white/20 bg-slate-950/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                        {course.category || "General"}
+                      </span>
+                      <span className="rounded-full border border-white/20 bg-slate-950/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                        {courseModeLabel(course.mode)}
+                      </span>
+                    </div>
+                    <h2 className="max-w-3xl text-3xl font-black tracking-tight text-white drop-shadow sm:text-4xl">
+                      {course.title}
+                    </h2>
+                  </div>
+                </div>
+              </div>
+
               <div className="mb-8">
                 <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
                   <span>{course.category || "General"}</span>
@@ -95,7 +129,6 @@ export default function CourseDetailPage() {
                   <span className="h-1 w-1 rounded-full bg-slate-300" />
                   <span>{courseModeLabel(course.mode)}</span>
                 </div>
-                <h2 className="mt-4 text-4xl font-black tracking-tight text-slate-950">{course.title}</h2>
                 <p className="mt-4 max-w-2xl text-slate-600 leading-7">{course.description || "No description available for this course."}</p>
               </div>
 
@@ -255,9 +288,7 @@ export default function CourseDetailPage() {
                 <div className="space-y-3 text-sm text-slate-600">
                   <p><strong className="text-slate-900">Category:</strong> {course.category || "None"}</p>
                   <p><strong className="text-slate-900">Level:</strong> {course.level || "Beginner"}</p>
-                  <p><strong className="text-slate-900">Created on:</strong> {formatDate(course.created_at)}</p>
                   <p><strong className="text-slate-900">Course mode:</strong> {courseModeLabel(course.mode)}</p>
-                  <p><strong className="text-slate-900">Published:</strong> {formatDate(course.created_at)}</p>
                 </div>
               </div>
             </aside>
