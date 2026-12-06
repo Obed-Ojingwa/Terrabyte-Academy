@@ -101,7 +101,7 @@ export default function CourseDetailPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Price</div>
+                  <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Course Fee</div>
                   <div className="mt-2 text-2xl font-black text-slate-950">{freeCourse ? "Free" : formatCurrency(course.price)}</div>
                 </div>
                 <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
