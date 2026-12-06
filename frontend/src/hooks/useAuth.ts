@@ -4,6 +4,15 @@ import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 
+type RegisterFormData = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string;
+  password: string;
+  confirm_password: string;
+};
+
 export function useLogin() {
   const { login } = useAuthStore();
   const router = useRouter();
@@ -22,7 +31,14 @@ export function useLogin() {
 export function useRegister() {
   const router = useRouter();
   return useMutation({
-    mutationFn: async (data: any) => (await api.post("/auth/register", data)).data,
+    mutationFn: async ({ first_name, last_name, email, phone, password }: RegisterFormData) =>
+      (await api.post("/auth/register", {
+        first_name,
+        last_name,
+        email: email.trim(),
+        phone: phone?.trim() || null,
+        password,
+      })).data,
     onSuccess: () => { toast.success("Account created! Please sign in."); router.push("/auth/login"); },
     onError: (err: any) => toast.error(err.response?.data?.detail || "Registration failed"),
   });

@@ -157,8 +157,10 @@ async def list_users(current_user=Depends(require_admin), db: AsyncSession = Dep
                 "email": u.email,
                 "first_name": u.first_name,
                 "last_name": u.last_name,
+                "phone": u.phone,
                 "is_active": u.is_active,
                 "is_verified": u.is_verified,
+                "created_at": u.created_at,
                 "role": {"name": u.role.name} if u.role else None,
             }
             for u in users

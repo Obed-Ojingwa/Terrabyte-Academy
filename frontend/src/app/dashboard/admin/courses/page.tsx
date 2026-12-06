@@ -109,11 +109,18 @@ export default function AdminCoursesPage() {
     enabled: !!selectedCourseId,
   });
 
+  const invalidateCourseViews = () => {
+    queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+    queryClient.invalidateQueries({ queryKey: ["courses"] });
+    queryClient.invalidateQueries({ queryKey: ["popular-courses"] });
+    queryClient.invalidateQueries({ queryKey: ["course"] });
+  };
+
   const createMutation = useMutation({
     mutationFn: async (payload: Record<string, unknown>) => api.post("/courses", payload),
-    onSuccess: () => {
-      toast.success("Course created");
-      queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+    onSuccess: (_response, payload) => {
+      toast.success(payload.is_published === true ? "Course published and visible in the catalog" : "Course saved as a draft; publish it to make it visible");
+      invalidateCourseViews();
       setForm(emptyForm());
       setThumbnailUrl("");
     },
@@ -130,7 +137,7 @@ export default function AdminCoursesPage() {
     mutationFn: async ({ id, payload }: { id: string; payload: Record<string, unknown> }) => api.put(`/courses/${id}`, payload),
     onSuccess: () => {
       toast.success("Course updated");
-      queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+      invalidateCourseViews();
       setEditingId(null);
       setForm(emptyForm());
       setThumbnailUrl("");
@@ -142,7 +149,7 @@ export default function AdminCoursesPage() {
     mutationFn: async (id: string) => api.delete(`/courses/${id}`),
     onSuccess: () => {
       toast.success("Course deleted");
-      queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
+      invalidateCourseViews();
     },
     onError: () => toast.error("Unable to delete course"),
   });
@@ -263,8 +270,9 @@ export default function AdminCoursesPage() {
             <input value={form.tutor_id} onChange={(e) => setForm({ ...form, tutor_id: e.target.value })} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950" placeholder="Tutor ID" />
             <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
               <input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} />
-              Published (visible in catalog and featured courses)
+              Publish now (visible in Explore Courses and featured courses)
             </label>
+            <p className="text-xs text-slate-500 md:col-span-2">Leave this unchecked to save a draft. Draft courses are not visible to students.</p>
           </div>
           <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-4 min-h-[120px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950" placeholder="Description" />
           <div className="mt-4 grid gap-4 md:grid-cols-2">

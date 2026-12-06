@@ -43,6 +43,7 @@ const navMap: Record<string, { label: string; icon: any; href: string }[]> = {
     { label: "Overview", icon: BarChart2, href: "/dashboard/superadmin" },
     { label: "Admins", icon: Users, href: "/dashboard/superadmin/admins" },
     { label: "Analytics", icon: BarChart2, href: "/dashboard/superadmin/analytics" },
+    { label: "Students", icon: Users, href: "/dashboard/admin/students" },
     { label: "Courses", icon: BookOpen, href: "/dashboard/admin/courses" },
     { label: "Exams", icon: Trophy, href: "/dashboard/tutor/exams" },
     { label: "Publish Blog", icon: Newspaper, href: "/dashboard/admin/blog" },

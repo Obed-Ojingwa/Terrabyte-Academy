@@ -23,8 +23,8 @@ export default function CoursesPage() {
         {suggestions?.length ? (
           <div className="mb-10">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">Popular suggestions</h2>
-              <span className="text-sm text-white/35">Based on enrollments</span>
+              <h2 className="text-lg font-semibold text-slate-900">Popular courses</h2>
+              <span className="text-sm text-slate-500">Based on enrollments</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {suggestions.map((course: any) => <CourseCard key={course.id} course={course} />)}
@@ -39,7 +39,7 @@ export default function CoursesPage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {data?.items?.map((c:any)=><CourseCard key={c.id} course={c}/>)}
-                {!data?.items?.length && <p className="text-white/30 col-span-3 text-center py-20">No courses found matching your filters.</p>}
+                {!data?.items?.length && <p className="text-slate-500 col-span-3 text-center py-20">No courses found matching your filters.</p>}
               </div>
             )}
           </div>

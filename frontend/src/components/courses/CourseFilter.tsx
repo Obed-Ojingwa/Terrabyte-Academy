@@ -18,15 +18,15 @@ export default function CourseFilter({ filters, onChange }: Props) {
     <div className="space-y-6">
       {[{ title: "Category", key: "category", items: categories.map((item) => ({ value: item, label: item })) }, { title: "Mode", key: "mode", items: modes }, { title: "Level", key: "level", items: levels.map((item) => ({ value: item, label: item })) }].map(({ title, key, items }) => (
         <div key={key}>
-          <h3 className="text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">{title}</h3>
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">{title}</h3>
           <div className="space-y-1">
             {items.map((item) => (
-              <button key={item.value} onClick={() => set(key, item.value)} className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-all ${filters[key] === item.value ? "bg-brand-500/20 text-brand-300 font-semibold" : "text-white/50 hover:bg-white/[0.05] hover:text-white"}`}>{item.label}</button>
+              <button key={item.value} onClick={() => set(key, item.value)} className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-all ${filters[key] === item.value ? "bg-brand-500/10 text-brand-700 font-semibold" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>{item.label}</button>
             ))}
           </div>
         </div>
       ))}
-      {Object.keys(filters).length > 0 && <button onClick={() => onChange({})} className="text-xs text-red-400 hover:text-red-300 transition-colors">✕ Clear filters</button>}
+      {Object.keys(filters).length > 0 && <button onClick={() => onChange({})} className="text-xs text-red-600 hover:text-red-700 transition-colors">✕ Clear filters</button>}
     </div>
   );
 }
