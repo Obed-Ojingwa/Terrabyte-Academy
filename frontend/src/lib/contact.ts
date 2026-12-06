@@ -1,3 +1,5 @@
+export const CONTACT_EMAIL = "terrabyteholdings1@gmail.com";
+
 export const CONTACT_PHONE_NUMBERS = [
   { label: "Phone 1", display: "+23481 0294 4787", href: "tel:+2348102944787" },
   { label: "Phone 2", display: "+234 8101946715", href: "tel:+2348101946715" },

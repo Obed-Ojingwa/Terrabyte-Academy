@@ -21,10 +21,11 @@ import {
   Star,
   UsersRound,
 } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourses, usePopularCourses } from "@/hooks/useCourses";
 import { formatCurrency } from "@/lib/utils";
-import { CONTACT_PHONE_NUMBERS } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_PHONE_NUMBERS } from "@/lib/contact";
 import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
 
@@ -35,6 +36,33 @@ const imageCollage = [
   "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=85&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=85&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=700&q=85&auto=format&fit=crop",
+];
+
+const socialLinks = [
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/company/terrabyte-global-limited/",
+    icon: FaLinkedinIn,
+    hoverColor: "hover:text-[#0A66C2]",
+  },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/terrabyteholdings/",
+    icon: FaInstagram,
+    hoverColor: "hover:text-[#E4405F]",
+  },
+  {
+    name: "Facebook",
+    href: "https://web.facebook.com/terrabyteglobal/",
+    icon: FaFacebookF,
+    hoverColor: "hover:text-[#1877F2]",
+  },
+  {
+    name: "YouTube",
+    href: "https://www.youtube.com/@Terrabyte-global-ltd",
+    icon: FaYoutube,
+    hoverColor: "hover:text-[#FF0000]",
+  },
 ];
 
 const stats = [
@@ -613,9 +641,24 @@ export default function HomePage() {
                 Practical, career-focused learning for people ready to build what comes next.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                {["LinkedIn", "Instagram", "Facebook"].map((social) => (
-                  <span key={social} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-blue-100/65">{social}</span>
-                ))}
+                {socialLinks.map((social) => {
+                  const Icon = social.icon;
+
+                  return (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit Terrabyte Global on ${social.name} (opens in a new tab)`}
+                      title={social.name}
+                      className={`inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-blue-100/65 transition hover:border-white/20 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${social.hoverColor}`}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                      <span>{social.name}</span>
+                    </a>
+                  );
+                })}
               </div>
             </div>
             <div>
@@ -639,7 +682,7 @@ export default function HomePage() {
             <div>
               <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-blue-200">Get in touch</h3>
               <div className="flex flex-col gap-3 text-sm text-blue-100/65">
-                <a href="mailto:hello@terrabyteacademy.com" className="transition hover:text-white">hello@terrabyteacademy.com</a>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="transition hover:text-white">{CONTACT_EMAIL}</a>
                 {CONTACT_PHONE_NUMBERS.map((phone) => (
                   <a key={phone.href} href={phone.href} className="inline-flex items-center gap-2 transition hover:text-white">
                     <Phone size={14} className="shrink-0 text-blue-300" /> {phone.display}

@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import PublicHeader from "@/components/ui/PublicHeader";
-import { CONTACT_PHONE_NUMBERS, WHATSAPP_URL } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_PHONE_NUMBERS, WHATSAPP_URL } from "@/lib/contact";
 
 const inputCls = "w-full bg-white/[0.04] border border-white/10 focus:border-[#1a6ebf] text-white placeholder:text-white/20 rounded-xl px-4 py-3.5 text-sm outline-none transition-all focus:ring-1 focus:ring-[#1a6ebf]/40";
 
@@ -25,7 +25,7 @@ export default function ContactPage() {
   };
 
   const contactInfo = [
-    { icon: "📧", label: "Email", value: "hello@terrabyteacademy.com", href: "mailto:hello@terrabyteacademy.com" },
+    { icon: "📧", label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     ...CONTACT_PHONE_NUMBERS.map((phone) => ({ icon: "📞", label: phone.label, value: phone.display, href: phone.href })),
     { icon: "💬", label: "WhatsApp", value: "+23481 0294 4787", href: WHATSAPP_URL },
     { icon: "📍", label: "Address", value: "Victoria Island, Lagos, Nigeria", href: "#" },
@@ -74,7 +74,7 @@ export default function ContactPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-3xl bg-slate-50 p-5">
                 <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">Email</p>
-                <p className="font-semibold text-slate-950">hello@terrabyteacademy.com</p>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-slate-950 transition hover:text-brand-600">{CONTACT_EMAIL}</a>
               </div>
               <div className="rounded-3xl bg-slate-50 p-5">
                 <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">WhatsApp</p>
