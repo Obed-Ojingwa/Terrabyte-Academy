@@ -2,7 +2,7 @@ import pytest
 
 from app.schemas.auth import TokenResponse, UserResponse
 from app.schemas.course import CourseResponse, CourseTutorSummary, CourseModuleSummary, CourseLessonSummary
-from app.schemas.lms import AssignmentCreate, AssignmentResponse, CertificateResponse, EnrollmentCreate, EnrollmentResponse, ExamCreate, ExamResponse, NotificationResponse, SubmissionResponse
+from app.schemas.lms import AssignmentCreate, AssignmentResponse, CertificateResponse, EnrollmentCreate, EnrollmentResponse, ExamCreate, ExamResponse, ExamUpdate, NotificationResponse, SubmissionResponse
 
 
 class DummyTutor:
@@ -79,6 +79,7 @@ class DummyExam:
         self.id = "77777777-7777-7777-7777-777777777777"
         self.course_id = "22222222-2222-2222-2222-222222222222"
         self.title = "Python Basics Quiz"
+        self.instructions = "Read every question carefully."
         self.duration_min = 45
         self.pass_score = 40.0
         self.created_at = "2024-01-06T00:00:00"
@@ -208,12 +209,22 @@ def test_lms_create_payloads_accept_expected_fields():
     assert enrollment.mode == "online"
 
 
-def test_exam_pass_score_is_fixed_at_40_percent():
+def test_exam_pass_score_is_configurable_and_bounded():
     from pydantic import ValidationError
 
-    with pytest.raises(ValidationError, match="fixed at 40%"):
-        ExamCreate(
-            course_id="22222222-2222-2222-2222-222222222222",
-            title="Midterm",
-            pass_score=70,
-        )
+    exam = ExamCreate(
+        course_id="22222222-2222-2222-2222-222222222222",
+        title="Midterm",
+        instructions="Answer all required questions.",
+        pass_score=70,
+    )
+    assert exam.pass_score == 70
+    assert exam.instructions == "Answer all required questions."
+    assert ExamUpdate(pass_score=65, instructions="Time limit is strict.").pass_score == 65
+
+    with pytest.raises(ValidationError):
+        ExamCreate(course_id="22222222-2222-2222-2222-222222222222", title="Midterm", pass_score=101)
+    with pytest.raises(ValidationError):
+        ExamUpdate(pass_score=-1)
+    with pytest.raises(ValidationError):
+        ExamUpdate(instructions=None)

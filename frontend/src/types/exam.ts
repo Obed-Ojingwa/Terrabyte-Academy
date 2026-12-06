@@ -27,6 +27,7 @@ export interface Exam {
   id: string;
   course_id: string;
   title: string;
+  instructions: string;
   duration_min: number;
   pass_score: number;
   available_from: string | null;

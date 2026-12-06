@@ -9,7 +9,7 @@ from app.database import Base
 class Exam(Base):
     __tablename__ = "exams"
     __table_args__ = (
-        CheckConstraint("pass_score = 40", name="ck_exams_pass_score"),
+        CheckConstraint("pass_score BETWEEN 0 AND 100", name="ck_exams_pass_score_range"),
         CheckConstraint("max_attempts BETWEEN 1 AND 10", name="ck_exams_max_attempts"),
         CheckConstraint(
             "available_from IS NULL OR available_until IS NULL OR available_from < available_until",
@@ -19,6 +19,7 @@ class Exam(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     course_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"))
     title: Mapped[str] = mapped_column(String(255))
+    instructions: Mapped[str] = mapped_column(Text, default="", server_default="")
     duration_min: Mapped[int] = mapped_column(Integer, default=60)
     pass_score: Mapped[float] = mapped_column(Numeric(5, 2), default=40.0, server_default="40")
     available_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

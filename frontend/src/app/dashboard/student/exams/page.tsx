@@ -126,6 +126,13 @@ function StudentExamCard({ exam }: { exam: Exam }) {
         )}
       </header>
 
+      {!currentAttempt && exam.instructions?.trim() && (
+        <section aria-label="Exam instructions" className="border-b border-amber-200 bg-amber-50 px-5 py-4">
+          <h3 className="text-sm font-bold text-amber-950">Before you begin</h3>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-amber-900">{exam.instructions}</p>
+        </section>
+      )}
+
       {currentAttempt ? (
         <form onSubmit={(event) => { event.preventDefault(); submitMutation.mutate(); }} className="space-y-4 p-5">
           <p className="text-sm text-slate-600">Attempt {currentAttempt.attempt_number} of {exam.max_attempts}. Your answers are not submitted automatically when time expires.</p>

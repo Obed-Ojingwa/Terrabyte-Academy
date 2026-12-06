@@ -118,6 +118,7 @@ def make_exam(*, results=None):
         id=EXAM_ID,
         course_id=COURSE_ID,
         title="Arithmetic",
+        instructions="Read all questions carefully.",
         duration_min=30,
         pass_score=40.0,
         available_from=None,
@@ -654,9 +655,13 @@ def test_submission_is_attempt_bound_type_graded_and_atomic():
     assert db.commit_count == 1
 
 
-@pytest.mark.parametrize(("correct_answers", "expected_passed"), [(2, True), (1, False)])
-def test_exam_pass_mark_is_40_percent(correct_answers, expected_passed):
+@pytest.mark.parametrize(
+    ("correct_answers", "pass_score", "expected_passed"),
+    [(2, 40, True), (2, 50, False), (3, 50, True)],
+)
+def test_exam_pass_mark_uses_exam_specific_threshold(correct_answers, pass_score, expected_passed):
     exam = make_exam()
+    exam.pass_score = pass_score
     exam.questions = [make_question(uuid4(), position=index) for index in range(5)]
     attempt = make_attempt()
     answers = {
@@ -680,6 +685,12 @@ def test_exam_pass_mark_is_40_percent(correct_answers, expected_passed):
 
     assert result.passed is expected_passed
     assert result.score == correct_answers
+
+
+def test_exam_response_includes_student_instructions():
+    response = ExamResponse.model_validate(make_exam())
+
+    assert response.instructions == "Read all questions carefully."
 
 
 def test_submission_rejects_answer_ids_outside_the_exam_without_commit():
@@ -732,6 +743,7 @@ def test_expired_submission_persists_expired_status():
 
 def test_manual_essay_grading_finalizes_result_and_checks_bounds():
     exam = make_exam()
+    exam.pass_score = 81.0
     short_question = make_question(position=0)
     short_question.points = 3
     essay_question = make_question(TUTOR_ID, position=1)
@@ -761,7 +773,7 @@ def test_manual_essay_grading_finalizes_result_and_checks_bounds():
 
     assert graded.status == "graded"
     assert graded.score == 4.0
-    assert graded.passed is True
+    assert graded.passed is False
     assert graded.feedback == "Good reasoning"
     assert db.commit_count == 1
 
