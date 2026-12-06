@@ -16,6 +16,7 @@ import {
   GraduationCap,
   MapPin,
   MonitorPlay,
+  Phone,
   Sparkles,
   Star,
   UsersRound,
@@ -23,6 +24,7 @@ import {
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourses, usePopularCourses } from "@/hooks/useCourses";
 import { formatCurrency } from "@/lib/utils";
+import { CONTACT_PHONE_NUMBERS } from "@/lib/contact";
 import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
 
@@ -638,6 +640,11 @@ export default function HomePage() {
               <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-blue-200">Get in touch</h3>
               <div className="flex flex-col gap-3 text-sm text-blue-100/65">
                 <a href="mailto:hello@terrabyteacademy.com" className="transition hover:text-white">hello@terrabyteacademy.com</a>
+                {CONTACT_PHONE_NUMBERS.map((phone) => (
+                  <a key={phone.href} href={phone.href} className="inline-flex items-center gap-2 transition hover:text-white">
+                    <Phone size={14} className="shrink-0 text-blue-300" /> {phone.display}
+                  </a>
+                ))}
                 <Link href="/contact" className="transition hover:text-white">Contact our team</Link>
                 <span className="inline-flex items-center gap-2"><MapPin size={14} className="text-blue-300" /> Lagos, Nigeria</span>
               </div>
