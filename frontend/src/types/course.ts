@@ -106,6 +106,7 @@ export interface StudentCourseProgress {
   course_title: string;
   student_id: string;
   student_name: string;
+  mode: string;
   enrollment_status: "pending" | "active" | "completed";
   progress_percent: number;
   lessons_completed: number;

@@ -525,6 +525,8 @@ class StudentProfileResponse(BaseModel):
     certificate_name: Optional[str] = None
     email: str
     phone: Optional[str] = None
+    location: Optional[str] = None
+    country: Optional[str] = None
     avatar_url: Optional[str] = None
     is_verified: bool
     is_active: bool

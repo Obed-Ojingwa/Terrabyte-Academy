@@ -8,7 +8,9 @@ type RegisterFormData = {
   first_name: string;
   last_name: string;
   email: string;
-  phone?: string;
+  phone: string;
+  location: string;
+  country: string;
   password: string;
   confirm_password: string;
 };
@@ -31,12 +33,14 @@ export function useLogin() {
 export function useRegister() {
   const router = useRouter();
   return useMutation({
-    mutationFn: async ({ first_name, last_name, email, phone, password }: RegisterFormData) =>
+    mutationFn: async ({ first_name, last_name, email, phone, location, country, password }: RegisterFormData) =>
       (await api.post("/auth/register", {
         first_name,
         last_name,
         email: email.trim(),
         phone: phone?.trim() || null,
+        location: location.trim(),
+        country: country.trim(),
         password,
       })).data,
     onSuccess: () => { toast.success("Account created! Please sign in."); router.push("/auth/login"); },

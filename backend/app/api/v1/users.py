@@ -31,6 +31,8 @@ async def get_me(current_user: User = Depends(get_current_user)):
         "last_name": current_user.last_name,
         "certificate_name": current_user.certificate_name,
         "phone": current_user.phone,
+        "location": current_user.location,
+        "country": current_user.country,
         "avatar_url": current_user.avatar_url,
         "role": {"name": current_user.role.name},
         "is_verified": current_user.is_verified,
@@ -45,8 +47,12 @@ async def update_me(payload: UserUpdateRequest, current_user: User = Depends(get
         current_user.last_name = payload.last_name
     if payload.certificate_name is not None:
         current_user.certificate_name = payload.certificate_name
-    if payload.phone is not None:
+    if "phone" in payload.model_fields_set:
         current_user.phone = payload.phone
+    if "location" in payload.model_fields_set:
+        current_user.location = payload.location
+    if "country" in payload.model_fields_set:
+        current_user.country = payload.country
     if payload.avatar_url is not None:
         current_user.avatar_url = payload.avatar_url
     db.add(current_user)
@@ -59,6 +65,8 @@ async def update_me(payload: UserUpdateRequest, current_user: User = Depends(get
         "last_name": current_user.last_name,
         "certificate_name": current_user.certificate_name,
         "phone": current_user.phone,
+        "location": current_user.location,
+        "country": current_user.country,
         "avatar_url": current_user.avatar_url,
         "role": {"name": current_user.role.name},
         "is_verified": current_user.is_verified,
@@ -124,6 +132,8 @@ async def create_user(payload: UserCreateRequest, current_user=Depends(require_a
         first_name=payload.first_name,
         last_name=payload.last_name,
         phone=payload.phone,
+        location=payload.location,
+        country=payload.country,
         role_id=role.id,
         is_active=True,
         is_verified=False,
@@ -138,6 +148,8 @@ async def create_user(payload: UserCreateRequest, current_user=Depends(require_a
         "first_name": user.first_name,
         "last_name": user.last_name,
         "phone": user.phone,
+        "location": user.location,
+        "country": user.country,
         "avatar_url": user.avatar_url,
         "role": {"name": user.role.name},
         "is_active": user.is_active,
@@ -158,6 +170,8 @@ async def list_users(current_user=Depends(require_admin), db: AsyncSession = Dep
                 "first_name": u.first_name,
                 "last_name": u.last_name,
                 "phone": u.phone,
+                "location": u.location,
+                "country": u.country,
                 "is_active": u.is_active,
                 "is_verified": u.is_verified,
                 "created_at": u.created_at,
@@ -189,8 +203,12 @@ async def update_user(user_id: str, payload: UserUpdateRequest, current_user=Dep
         user.first_name = payload.first_name
     if payload.last_name is not None:
         user.last_name = payload.last_name
-    if payload.phone is not None:
+    if "phone" in payload.model_fields_set:
         user.phone = payload.phone
+    if "location" in payload.model_fields_set:
+        user.location = payload.location
+    if "country" in payload.model_fields_set:
+        user.country = payload.country
     if payload.avatar_url is not None:
         user.avatar_url = payload.avatar_url
     if payload.is_active is not None:
@@ -211,6 +229,8 @@ async def update_user(user_id: str, payload: UserUpdateRequest, current_user=Dep
         "first_name": user.first_name,
         "last_name": user.last_name,
         "phone": user.phone,
+        "location": user.location,
+        "country": user.country,
         "avatar_url": user.avatar_url,
         "role": {"name": user.role.name},
         "is_active": user.is_active,

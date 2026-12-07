@@ -10,6 +10,8 @@ export interface UserProfile {
   last_name: string;
   avatar_url?: string;
   phone?: string;
+  location?: string;
+  country?: string;
 }
 
 export interface User {
@@ -18,6 +20,8 @@ export interface User {
   first_name: string;
   last_name: string;
   phone?: string;
+  location?: string;
+  country?: string;
   avatar_url?: string;
   role: UserRole;
   profile?: UserProfile;

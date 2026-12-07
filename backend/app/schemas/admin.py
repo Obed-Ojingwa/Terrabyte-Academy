@@ -50,6 +50,7 @@ class CourseMaterialResponse(BaseModel):
 class StudentCourseProgress(BaseModel):
     course_id: UUID
     course_title: str
+    mode: str
     enrollment_status: str
     progress_percent: int
     lessons_completed: int
@@ -71,6 +72,7 @@ class StudentProgressResponse(BaseModel):
 class CourseStudentProgress(BaseModel):
     student_id: UUID
     student_name: str
+    mode: str
     enrollment_status: str
     progress_percent: int
     lessons_completed: int

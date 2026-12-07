@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { Users, BarChart3 } from "lucide-react";
-import { StudentProgressResponse } from "@/types/course";
+import { courseModeLabel, type StudentProgressResponse } from "@/types/course";
 
 export default function AdminStudentProgressPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -54,6 +54,7 @@ export default function AdminStudentProgressPage() {
                     <div>
                       <div className="font-semibold text-slate-950">{user.first_name} {user.last_name}</div>
                       <div className="mt-1 text-xs text-slate-500">{user.email}</div>
+                      <div className="mt-1 text-xs text-slate-500">{[user.location, user.country].filter(Boolean).join(", ") || "Location not provided"}</div>
                     </div>
                     <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">Student</span>
                   </div>
@@ -77,6 +78,9 @@ export default function AdminStudentProgressPage() {
                   <div>
                     <div className="font-semibold text-slate-950">{selectedUser?.first_name} {selectedUser?.last_name}</div>
                     <div className="mt-1 text-sm text-slate-600">{selectedUser?.email}</div>
+                    <div className="mt-1 text-sm text-slate-600">Phone: {selectedUser?.phone || "Not provided"}</div>
+                    <div className="mt-1 text-sm text-slate-600">Location: {selectedUser?.location || "Not provided"}</div>
+                    <div className="mt-1 text-sm text-slate-600">Country: {selectedUser?.country || "Not provided"}</div>
                   </div>
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">Student</span>
                 </div>
@@ -104,7 +108,7 @@ export default function AdminStudentProgressPage() {
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <div className="font-semibold text-slate-950">{item.course_title}</div>
-                            <div className="mt-1 text-xs text-slate-500">{item.enrollment_status}</div>
+                            <div className="mt-1 text-xs text-slate-500">{courseModeLabel(item.mode)} · {item.enrollment_status}</div>
                           </div>
                           <div className="text-sm font-semibold text-slate-950">{item.progress_percent}%</div>
                         </div>

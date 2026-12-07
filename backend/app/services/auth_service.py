@@ -26,6 +26,8 @@ class AuthService:
             first_name=payload.first_name,
             last_name=payload.last_name,
             phone=payload.phone,
+            location=payload.location,
+            country=payload.country,
             role_id=student_role.id,
         )
         self.db.add(user)
@@ -56,6 +58,8 @@ class AuthService:
                 first_name=user.first_name,
                 last_name=user.last_name,
                 phone=user.phone,
+                location=user.location,
+                country=user.country,
                 avatar_url=user.avatar_url,
                 role={"name": user.role.name},
                 is_active=user.is_active,

@@ -113,6 +113,7 @@ async def get_student_progress(student_id: str, db: AsyncSession = Depends(get_d
             StudentCourseProgress(
                 course_id=enrollment.course.id,
                 course_title=enrollment.course.title,
+                mode=enrollment.mode,
                 enrollment_status=enrollment.status,
                 progress_percent=progress_percent,
                 lessons_completed=completed_count,
@@ -165,6 +166,7 @@ async def get_course_student_progress(course_id: str, db: AsyncSession = Depends
             CourseStudentProgress(
                 student_id=enrollment.student.id,
                 student_name=f"{enrollment.student.first_name} {enrollment.student.last_name}",
+                mode=enrollment.mode,
                 enrollment_status=enrollment.status,
                 progress_percent=progress_percent,
                 lessons_completed=completed_count,

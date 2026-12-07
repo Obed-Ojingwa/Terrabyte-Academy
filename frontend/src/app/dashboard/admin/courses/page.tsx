@@ -460,7 +460,7 @@ export default function AdminCoursesPage() {
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <div className="font-semibold text-slate-950">{item.student_name}</div>
-                            <div className="text-xs text-slate-500">{item.enrollment_status}</div>
+                            <div className="text-xs text-slate-500">{courseModeLabel(item.mode)} · {item.enrollment_status}</div>
                           </div>
                           <div className="text-sm font-semibold text-slate-950">{item.progress_percent}%</div>
                         </div>

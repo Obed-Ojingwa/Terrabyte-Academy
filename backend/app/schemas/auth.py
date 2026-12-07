@@ -1,6 +1,5 @@
 from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import Any, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -14,6 +13,8 @@ class UserResponse(BaseModel):
     first_name: str
     last_name: str
     phone: Optional[str] = None
+    location: Optional[str] = None
+    country: Optional[str] = None
     avatar_url: Optional[str] = None
     role: UserRoleSummary
     is_active: bool = True
@@ -28,7 +29,16 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8)
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
-    phone: str | None = None
+    phone: str | None = Field(default=None, max_length=20)
+    location: str | None = Field(default=None, max_length=150)
+    country: str | None = Field(default=None, max_length=100)
+
+    @field_validator("phone", "location", "country", mode="before")
+    @classmethod
+    def strip_optional_profile_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
 
 
 class LoginRequest(BaseModel):
@@ -41,15 +51,26 @@ class UserCreateRequest(BaseModel):
     password: str = Field(min_length=8)
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
-    phone: Optional[str] = None
+    phone: Optional[str] = Field(default=None, max_length=20)
+    location: Optional[str] = Field(default=None, max_length=150)
+    country: Optional[str] = Field(default=None, max_length=100)
     role_name: Optional[str] = Field(default="student", min_length=1, max_length=50)
+
+    @field_validator("phone", "location", "country", mode="before")
+    @classmethod
+    def strip_optional_profile_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
 
 
 class UserUpdateRequest(BaseModel):
     first_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     last_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     certificate_name: Optional[str] = Field(default=None, min_length=1, max_length=150)
-    phone: Optional[str] = None
+    phone: Optional[str] = Field(default=None, max_length=20)
+    location: Optional[str] = Field(default=None, max_length=150)
+    country: Optional[str] = Field(default=None, max_length=100)
     avatar_url: Optional[str] = None
     is_active: Optional[bool] = None
     role_name: Optional[str] = Field(default=None, min_length=1, max_length=50)
@@ -62,6 +83,13 @@ class UserUpdateRequest(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("Certificate name cannot be blank")
+        return value
+
+    @field_validator("phone", "location", "country", mode="before")
+    @classmethod
+    def strip_optional_profile_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip() or None
         return value
 
 

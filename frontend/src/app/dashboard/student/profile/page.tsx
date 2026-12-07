@@ -6,7 +6,7 @@ import { AxiosError } from "axios";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
-import { User, Mail, Phone, Calendar, TrendingUp, List, FileText, Award } from "lucide-react";
+import { User, Mail, Phone, Calendar, MapPin, Globe2, TrendingUp, List, FileText, Award } from "lucide-react";
 
 type EnrolledCourse = {
   id: string;
@@ -31,6 +31,8 @@ type StudentProfile = {
   certificate_name?: string;
   email?: string;
   phone?: string;
+  location?: string;
+  country?: string;
   avatar_url?: string;
   created_at?: string;
   is_verified?: boolean;
@@ -60,6 +62,8 @@ export default function StudentProfilePage() {
   const [lastName, setLastName] = useState("");
   const [certificateName, setCertificateName] = useState("");
   const [phone, setPhone] = useState("");
+  const [location, setLocation] = useState("");
+  const [country, setCountry] = useState("");
 
   useEffect(() => {
     if (!profile) return;
@@ -67,10 +71,12 @@ export default function StudentProfilePage() {
     setLastName(profile.last_name || "");
     setCertificateName(profile.certificate_name || "");
     setPhone(profile.phone || "");
+    setLocation(profile.location || "");
+    setCountry(profile.country || "");
   }, [profile]);
 
   const updateMutation = useMutation({
-    mutationFn: async (payload: { first_name: string; last_name: string; certificate_name: string; phone?: string }) =>
+    mutationFn: async (payload: { first_name: string; last_name: string; certificate_name: string; phone?: string; location: string; country: string }) =>
       (await api.patch("/users/me", payload)).data,
     onSuccess: (data) => {
       queryClient.setQueryData(["student-profile"], (previous: StudentProfile | undefined) => ({ ...previous, ...data }));
@@ -82,6 +88,8 @@ export default function StudentProfilePage() {
           last_name: data.last_name,
           certificate_name: data.certificate_name,
           phone: data.phone,
+          location: data.location,
+          country: data.country,
           avatar_url: data.avatar_url,
         },
       });
@@ -211,6 +219,8 @@ export default function StudentProfilePage() {
     () => [
       { label: "Email", value: profile.email ?? "Not set", icon: Mail },
       { label: "Phone", value: profile.phone || "Not set", icon: Phone },
+      { label: "Location", value: profile.location || "Not set", icon: MapPin },
+      { label: "Country", value: profile.country || "Not set", icon: Globe2 },
       { label: "Joined", value: profile.created_at ? new Date(profile.created_at).toLocaleDateString() : "Unknown", icon: Calendar },
     ],
     [profile]
@@ -222,7 +232,9 @@ export default function StudentProfilePage() {
       first_name: firstName,
       last_name: lastName,
       certificate_name: certificateName.trim(),
-      phone: phone || undefined
+      phone,
+      location,
+      country,
     });
   };
 
@@ -353,8 +365,35 @@ export default function StudentProfilePage() {
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  maxLength={20}
+                  autoComplete="tel"
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition-all duration-200"
                 />
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="space-y-3">
+                  <label htmlFor="profile-location" className="text-sm font-medium text-slate-700">City / State / Region</label>
+                  <input
+                    id="profile-location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    maxLength={150}
+                    autoComplete="address-level2"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition-all duration-200"
+                  />
+                </div>
+                <div className="space-y-3">
+                  <label htmlFor="profile-country" className="text-sm font-medium text-slate-700">Country</label>
+                  <input
+                    id="profile-country"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    maxLength={100}
+                    autoComplete="country-name"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition-all duration-200"
+                  />
+                </div>
               </div>
 
               <div className="space-y-3">

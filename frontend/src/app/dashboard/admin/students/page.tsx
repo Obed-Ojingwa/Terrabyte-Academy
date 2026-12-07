@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import { Users, ShieldCheck, Ban } from "lucide-react";
-import type { StudentProgressResponse } from "@/types/course";
+import { courseModeLabel, type StudentProgressResponse } from "@/types/course";
 
 type StudentAccount = {
   id: string;
@@ -13,6 +13,8 @@ type StudentAccount = {
   first_name: string;
   last_name: string;
   phone?: string | null;
+  location?: string | null;
+  country?: string | null;
   is_active: boolean;
   is_verified: boolean;
   created_at?: string | null;
@@ -81,6 +83,7 @@ export default function AdminStudentsPage() {
                     <div>
                       <div className="font-semibold text-slate-950">{user.first_name} {user.last_name}</div>
                       <div className="mt-1 text-xs text-slate-500">{user.email}</div>
+                      <div className="mt-1 text-xs text-slate-500">{[user.location, user.country].filter(Boolean).join(", ") || "Location not provided"}</div>
                       <div className="mt-1 text-xs text-slate-500">{user.created_at ? `Registered ${new Date(user.created_at).toLocaleDateString()}` : "Registration date unavailable"}</div>
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${user.is_active ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
@@ -108,6 +111,8 @@ export default function AdminStudentsPage() {
                     <div className="font-semibold text-slate-950">{user.first_name} {user.last_name}</div>
                     <div className="mt-1 text-sm text-slate-600">{user.email}</div>
                     <div className="mt-2 text-sm text-slate-600">Phone: {user.phone || "Not provided"}</div>
+                    <div className="mt-1 text-sm text-slate-600">Location: {user.location || "Not provided"}</div>
+                    <div className="mt-1 text-sm text-slate-600">Country: {user.country || "Not provided"}</div>
                     <div className="mt-1 text-sm text-slate-600">Registered: {user.created_at ? new Date(user.created_at).toLocaleString() : "Unavailable"}</div>
                     <div className="mt-1 text-sm text-slate-600">Email status: {user.is_verified ? "Verified" : "Not verified"}</div>
                     <label className="mt-3 block text-sm text-slate-600">
@@ -140,7 +145,7 @@ export default function AdminStudentsPage() {
                               <div className="flex items-center justify-between gap-3">
                                 <div>
                                   <div className="font-semibold text-slate-950">{item.course_title}</div>
-                                  <div className="text-xs text-slate-500">{item.enrollment_status}</div>
+                                  <div className="text-xs text-slate-500">{courseModeLabel(item.mode)} · {item.enrollment_status}</div>
                                 </div>
                                 <div className="text-sm font-semibold text-slate-950">{item.progress_percent}%</div>
                               </div>

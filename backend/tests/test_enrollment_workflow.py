@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -6,6 +7,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.v1 import enrollments
+from app.api.v1.admin import get_student_progress
 from app.schemas.lms import EnrollmentCreate
 
 
@@ -14,6 +16,12 @@ class FakeResult:
         self.value = value
 
     def scalar_one_or_none(self):
+        return self.value
+
+    def scalars(self):
+        return self
+
+    def all(self):
         return self.value
 
 
@@ -222,3 +230,29 @@ def test_rejected_application_can_be_resubmitted(monkeypatch):
     assert result.status == "application_pending"
     assert result.review_message is None
     assert db.committed
+
+
+def test_admin_student_progress_includes_enrolled_course_and_learning_mode():
+    student_id = uuid4()
+    course = SimpleNamespace(id=uuid4(), title="Web Development", modules=[])
+    enrollment = SimpleNamespace(
+        course=course,
+        mode="physical",
+        status="active",
+        enrolled_at=datetime(2026, 12, 1),
+        completed_at=None,
+    )
+    student = SimpleNamespace(id=student_id, first_name="Ada", last_name="Lovelace")
+    db = FakeDB(FakeResult(student), FakeResult([enrollment]))
+
+    response = asyncio.run(
+        get_student_progress(
+            str(student_id),
+            db,
+            SimpleNamespace(role=SimpleNamespace(name="admin")),
+        )
+    )
+
+    assert response.progress[0].course_title == "Web Development"
+    assert response.progress[0].mode == "physical"
+    assert response.progress[0].enrollment_status == "active"

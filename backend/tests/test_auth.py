@@ -8,7 +8,7 @@ from app.api import deps
 from app.api.v1.users import list_users
 from app.database import Base
 from app.models.user import Role, User
-from app.schemas.auth import LoginRequest, RegisterRequest
+from app.schemas.auth import LoginRequest, RegisterRequest, UserUpdateRequest
 from app.services.auth_service import AuthService
 
 
@@ -16,6 +16,21 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_student_profile_fields_are_trimmed_and_can_be_cleared():
+    updated = UserUpdateRequest(
+        phone=" +2348012345678 ",
+        location=" Lagos ",
+        country=" Nigeria ",
+    )
+    cleared = UserUpdateRequest(location="")
+
+    assert updated.phone == "+2348012345678"
+    assert updated.location == "Lagos"
+    assert updated.country == "Nigeria"
+    assert "location" in cleared.model_fields_set
+    assert cleared.location is None
 
 
 @pytest.mark.parametrize("origin", ["http://127.0.0.1:3000", "https://academy.terrabyte.ng"])
@@ -59,6 +74,9 @@ def test_student_can_register_sign_in_and_be_seen_by_admin_roles():
                     password="test-password-123",
                     first_name="New",
                     last_name="Student",
+                    phone=" +2348012345678 ",
+                    location=" Lagos, Lagos State ",
+                    country=" Nigeria ",
                 )
             )
             signed_in = await auth.login(
@@ -66,6 +84,9 @@ def test_student_can_register_sign_in_and_be_seen_by_admin_roles():
             )
 
             assert registered.user.role.name == "student"
+            assert registered.user.phone == "+2348012345678"
+            assert registered.user.location == "Lagos, Lagos State"
+            assert registered.user.country == "Nigeria"
             assert signed_in.user.id == registered.user.id
 
             for role in (admin_role, super_admin_role):
@@ -74,6 +95,9 @@ def test_student_can_register_sign_in_and_be_seen_by_admin_roles():
                 users_response = await list_users(current_user=viewer, db=session)
                 student = next(user for user in users_response["items"] if user["id"] == registered.user.id)
                 assert student["email"] == "new-student@example.com"
+                assert student["phone"] == "+2348012345678"
+                assert student["location"] == "Lagos, Lagos State"
+                assert student["country"] == "Nigeria"
                 assert student["role"]["name"] == "student"
                 assert student["created_at"] is not None
 
