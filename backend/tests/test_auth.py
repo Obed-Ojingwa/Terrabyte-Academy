@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.api import deps
@@ -16,6 +17,17 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_missing_bearer_token_returns_401():
+    async def run():
+        with pytest.raises(HTTPException) as error:
+            await deps.get_current_user(credentials=None, db=None)
+
+        assert error.value.status_code == 401
+        assert error.value.headers["WWW-Authenticate"] == "Bearer"
+
+    asyncio.run(run())
 
 
 def test_student_profile_fields_are_trimmed_and_can_be_cleared():

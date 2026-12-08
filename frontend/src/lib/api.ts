@@ -1,5 +1,6 @@
 import axios from "axios";
 import Cookies from "js-cookie";
+import { useAuthStore } from "@/store/authStore";
 
 const isLocalDevelopment = typeof window !== "undefined"
   && ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -13,7 +14,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = Cookies.get("access_token");
+  const token = useAuthStore.getState().accessToken || Cookies.get("access_token");
   if (token && config?.headers) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -36,8 +37,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       const refresh = Cookies.get("refresh_token");
       if (!refresh) {
-        Cookies.remove("access_token");
-        Cookies.remove("refresh_token");
+        useAuthStore.getState().logout();
         if (typeof window !== "undefined") window.location.href = "/auth/login";
         return Promise.reject(error);
       }
@@ -59,8 +59,9 @@ api.interceptors.response.use(
       isRefreshing = true;
       try {
         const { data } = await axios.post(`${api.defaults.baseURL}/auth/refresh`, { refresh_token: refresh });
-        Cookies.set("access_token", data.access_token, { expires: 1 });
-        Cookies.set("refresh_token", data.refresh_token, { expires: 7 });
+        Cookies.set("access_token", data.access_token, { expires: 1, sameSite: "lax", path: "/" });
+        Cookies.set("refresh_token", data.refresh_token, { expires: 7, sameSite: "lax", path: "/" });
+        useAuthStore.getState().setAccessToken(data.access_token);
         processQueue(null, data.access_token);
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
@@ -68,8 +69,7 @@ api.interceptors.response.use(
         return api.request(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        Cookies.remove("access_token");
-        Cookies.remove("refresh_token");
+        useAuthStore.getState().logout();
         if (typeof window !== "undefined") window.location.href = "/auth/login";
         return Promise.reject(refreshError);
       } finally {

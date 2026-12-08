@@ -6,7 +6,9 @@ import type { User } from "@/types/auth";
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
+  accessToken: string | null;
   login: (user: User, access: string, refresh: string) => void;
+  setAccessToken: (access: string | null) => void;
   logout: () => void;
   updateUser: (data: Partial<User>) => void;
 }
@@ -16,6 +18,7 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       isAuthenticated: false,
+      accessToken: null,
       login: (user, access, refresh) => {
         const normalizedUser: User = {
           ...user,
@@ -27,17 +30,25 @@ export const useAuthStore = create<AuthState>()(
             phone: user.phone,
           },
         };
-        Cookies.set("access_token", access, { expires: 1, sameSite: "lax" });
-        Cookies.set("refresh_token", refresh, { expires: 7, sameSite: "lax" });
-        set({ user: normalizedUser, isAuthenticated: true });
+        Cookies.remove("access_token", { path: "/auth" });
+        Cookies.remove("refresh_token", { path: "/auth" });
+        Cookies.set("access_token", access, { expires: 1, sameSite: "lax", path: "/" });
+        Cookies.set("refresh_token", refresh, { expires: 7, sameSite: "lax", path: "/" });
+        set({ user: normalizedUser, isAuthenticated: true, accessToken: access });
       },
       logout: () => {
-        Cookies.remove("access_token");
-        Cookies.remove("refresh_token");
-        set({ user: null, isAuthenticated: false });
+        Cookies.remove("access_token", { path: "/" });
+        Cookies.remove("refresh_token", { path: "/" });
+        Cookies.remove("access_token", { path: "/auth" });
+        Cookies.remove("refresh_token", { path: "/auth" });
+        set({ user: null, isAuthenticated: false, accessToken: null });
       },
+      setAccessToken: (accessToken) => set({ accessToken }),
       updateUser: (data) => set((s) => ({ user: s.user ? { ...s.user, ...data } : null })),
     }),
-    { name: "terrabyte-auth" }
+    {
+      name: "terrabyte-auth",
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+    }
   )
 );
