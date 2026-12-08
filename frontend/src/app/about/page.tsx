@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import PublicHeader from "@/components/ui/PublicHeader";
-
-const team = [
-  { name: "Dr. Akinwale Obi", role: "Chief Executive Officer", bio: "15+ years in tech education. Former Google Africa engineer.", avatar: "AO" },
-  { name: "Ngozi Adeleke", role: "Head of Curriculum", bio: "Ex-Microsoft. Designed award-winning tech programmes across Africa.", avatar: "NA" },
-  { name: "Tunde Fashola", role: "Lead Instructor — Cybersecurity", bio: "Certified CISSP. 10 years in enterprise security consulting.", avatar: "TF" },
-  { name: "Amaka Okonkwo", role: "Student Success Manager", bio: "Passionate about helping students land their first tech role.", avatar: "AM" },
-];
+import TeamSection from "@/components/about/TeamSection";
 
 const values = [
   { icon: "🎯", title: "Excellence", desc: "We hold ourselves to the highest standard in curriculum design, instruction, and student support." },
@@ -73,27 +67,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="py-20 px-6 md:px-12 border-t border-slate-200/60 bg-slate-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-brand-500 text-xs font-bold uppercase tracking-widest mb-3">The People</p>
-            <h2 className="text-4xl font-black tracking-tight">Meet the Team</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {team.map((member) => (
-              <div key={member.name} className="page-surface rounded-2xl p-7 text-center hover:shadow-lg transition-all">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1a6ebf] to-[#0a3d6b] flex items-center justify-center text-xl font-black text-white mx-auto mb-4 shadow-lg shadow-[#1a6ebf]/20">
-                  {member.avatar}
-                </div>
-                <h3 className="font-bold text-slate-950 text-sm mb-1">{member.name}</h3>
-                <p className="text-brand-500 text-xs font-semibold mb-3">{member.role}</p>
-                <p className="text-slate-600 text-xs leading-relaxed">{member.bio}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <TeamSection />
 
       {/* Stats */}
       <section className="py-20 px-6 md:px-12 border-t border-slate-200/60">

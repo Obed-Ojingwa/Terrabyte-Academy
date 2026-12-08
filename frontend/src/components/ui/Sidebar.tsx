@@ -38,6 +38,7 @@ const navMap: Record<string, { label: string; icon: any; href: string }[]> = {
     { label: "Certificates", icon: Award, href: "/dashboard/admin/certificates" },
     { label: "Publish Blog", icon: Newspaper, href: "/dashboard/admin/blog" },
     { label: "Manage Events", icon: Calendar, href: "/dashboard/admin/events" },
+    { label: "Meet the Team", icon: Users, href: "/dashboard/admin/team" },
   ],
   super_admin: [
     { label: "Overview", icon: BarChart2, href: "/dashboard/superadmin" },
@@ -48,6 +49,7 @@ const navMap: Record<string, { label: string; icon: any; href: string }[]> = {
     { label: "Exams", icon: Trophy, href: "/dashboard/tutor/exams" },
     { label: "Publish Blog", icon: Newspaper, href: "/dashboard/admin/blog" },
     { label: "Manage Events", icon: Calendar, href: "/dashboard/admin/events" },
+    { label: "Meet the Team", icon: Users, href: "/dashboard/admin/team" },
     { label: "Payments", icon: CreditCard, href: "/dashboard/admin/payments" },
     { label: "Settings", icon: Settings, href: "/dashboard/superadmin/settings" },
   ],

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class BlogPostResponse(BaseModel):
@@ -78,3 +78,63 @@ class EventUpdate(BaseModel):
     location: Optional[str] = None
     link: Optional[str] = None
     is_online: Optional[bool] = None
+
+
+class TeamMemberResponse(BaseModel):
+    id: UUID
+    name: str
+    role: str
+    department: str
+    details: str
+    image_url: Optional[str] = None
+    position: int
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TeamMemberCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=150)
+    role: str = Field(min_length=1, max_length=150)
+    department: str = Field(min_length=1, max_length=100)
+    details: str = Field(default="", max_length=5000)
+    position: int = Field(default=0, ge=0, le=10000)
+    is_active: bool = True
+
+    @field_validator("name", "role", "department")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank")
+        return value
+
+    @field_validator("details")
+    @classmethod
+    def strip_details(cls, value: str) -> str:
+        return value.strip()
+
+
+class TeamMemberUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    role: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    department: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    details: Optional[str] = Field(default=None, max_length=5000)
+    image_url: Optional[str] = Field(default=None, max_length=500)
+    position: Optional[int] = Field(default=None, ge=0, le=10000)
+    is_active: Optional[bool] = None
+
+    @field_validator("name", "role", "department")
+    @classmethod
+    def strip_required_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank")
+        return value
+
+    @field_validator("details")
+    @classmethod
+    def strip_details(cls, value: str | None) -> str | None:
+        return value.strip() if value is not None else None
