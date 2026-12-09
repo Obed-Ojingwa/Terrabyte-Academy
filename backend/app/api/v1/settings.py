@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.api.deps import require_super_admin
+from app.api.deps import require_admin, require_super_admin
 from app.database import get_db
 from app.models.settings import ActivityLog, CertificateTemplate, PlatformSetting
 from app.schemas.settings import (
@@ -17,6 +17,78 @@ from app.schemas.settings import (
 from sqlalchemy.orm import joinedload
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+
+HOMEPAGE_HERO_SETTING_KEY = "homepage_hero_image_url"
+
+
+@router.get("/settings/homepage-hero-image")
+async def get_homepage_hero_image(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_HERO_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    return {"url": setting.value if setting and setting.value else None}
+
+
+@router.put("/settings/homepage-hero-image")
+async def update_homepage_hero_image(
+    payload: PlatformSettingCreateUpdate,
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_HERO_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    if not setting:
+        setting = PlatformSetting(
+            key=HOMEPAGE_HERO_SETTING_KEY,
+            value=payload.value,
+            description=payload.description or "Homepage background image",
+            updated_by=current_user.id,
+        )
+        db.add(setting)
+    else:
+        setting.value = payload.value
+        setting.description = payload.description or "Homepage background image"
+        setting.updated_by = current_user.id
+
+    await _record_activity(
+        db,
+        str(current_user.id),
+        "update_homepage_hero_image",
+        resource_type="platform_setting",
+        resource_id=HOMEPAGE_HERO_SETTING_KEY,
+        description="Updated the homepage background image",
+    )
+    await db.commit()
+    await db.refresh(setting)
+    return {"url": setting.value}
+
+
+@router.delete("/settings/homepage-hero-image")
+async def delete_homepage_hero_image(
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_HERO_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    if setting:
+        setting.value = ""
+        setting.description = "Homepage background image"
+        setting.updated_by = current_user.id
+        await _record_activity(
+            db,
+            str(current_user.id),
+            "delete_homepage_hero_image",
+            resource_type="platform_setting",
+            resource_id=HOMEPAGE_HERO_SETTING_KEY,
+            description="Removed the custom homepage background image",
+        )
+        await db.commit()
+    return {"url": None}
 
 
 async def _record_activity(

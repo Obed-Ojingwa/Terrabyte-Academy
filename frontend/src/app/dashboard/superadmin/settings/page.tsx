@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Settings as SettingsIcon, Award, ListChecks, Activity, PlusCircle, Trash2, Save, ShieldCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
+import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 
 interface PlatformSetting {
   id: string;
@@ -172,6 +173,7 @@ export default function SuperAdminSettingsPage() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
         <div className="space-y-6">
+          <HomepageHeroManager />
           <section className="page-surface rounded-3xl p-6">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/15 text-brand-600">

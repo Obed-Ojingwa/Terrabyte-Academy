@@ -60,6 +60,13 @@ def test_register_preflight_allows_configured_frontends(client, origin):
     assert response.headers["access-control-allow-origin"] == origin
 
 
+def test_homepage_hero_setting_is_publicly_readable(client):
+    response = client.get("/api/v1/admin/settings/homepage-hero-image")
+
+    assert response.status_code == 200
+    assert "url" in response.json()
+
+
 def test_student_can_register_sign_in_and_be_seen_by_admin_roles():
     async def run():
         engine = create_async_engine("sqlite+aiosqlite:///:memory:")

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
+import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 
 type BlogFormState = {
   title: string;
@@ -57,7 +58,7 @@ const toIsoDateTime = (value: string) => value ? new Date(value).toISOString() :
 
 export default function AdminContentPage() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"blog" | "events" | "payments" | "certificates">("blog");
+  const [tab, setTab] = useState<"blog" | "events" | "payments" | "certificates" | "appearance">("blog");
   const [postForm, setPostForm] = useState<BlogFormState>(emptyPostForm);
   const [editingPostSlug, setEditingPostSlug] = useState<string | null>(null);
   const [eventForm, setEventForm] = useState<EventFormState>(emptyEventForm);
@@ -193,12 +194,14 @@ export default function AdminContentPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
-        {(["blog", "events", "payments", "certificates"] as const).map((item) => (
+        {(["blog", "events", "payments", "certificates", "appearance"] as const).map((item) => (
           <button key={item} onClick={() => setTab(item)} className={`rounded-lg px-4 py-2 text-sm capitalize ${tab === item ? "bg-brand-500 text-white" : "text-slate-500 hover:text-slate-900"}`}>
             {item}
           </button>
         ))}
       </div>
+
+      {tab === "appearance" && <HomepageHeroManager />}
 
       {tab === "blog" && (
         <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">

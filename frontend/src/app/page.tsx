@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowLeft,
@@ -28,8 +29,9 @@ import { formatCurrency } from "@/lib/utils";
 import { CONTACT_EMAIL, CONTACT_PHONE_NUMBERS } from "@/lib/contact";
 import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
+import api from "@/lib/api";
 
-const heroImage =
+const defaultHeroImage =
   "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1800&q=85&auto=format&fit=crop";
 
 const imageCollage = [
@@ -280,6 +282,11 @@ function FeaturedCourseCard({ course }: { course: Course }) {
 export default function HomePage() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [testimonialPage, setTestimonialPage] = useState(0);
+  const { data: heroImageData } = useQuery({
+    queryKey: ["homepage-hero-image"],
+    queryFn: async () => (await api.get<{ url: string | null }>("/admin/settings/homepage-hero-image")).data,
+  });
+  const heroImage = heroImageData?.url || defaultHeroImage;
   const {
     data: courseData,
     isLoading: coursesLoading,
