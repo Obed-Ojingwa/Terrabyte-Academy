@@ -239,11 +239,7 @@ export default function CourseDetailPage() {
 
             <aside className="space-y-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
               <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-[0.25em]">Ready to apply?</p>
-                    <p className="mt-2 text-3xl font-black text-slate-950">{freeCourse ? "Free course" : formatCurrency(course.price)}</p>
-                  </div>
+                <div className="flex items-center justify-end gap-3">
                   <div className="rounded-full bg-brand-500 px-3 py-2 text-sm font-semibold text-white">{courseModeLabel(course.mode)}</div>
                 </div>
                 <div className="mt-6">
