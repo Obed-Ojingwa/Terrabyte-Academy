@@ -13,6 +13,7 @@ class Event(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(String(255))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     start_date: Mapped[datetime] = mapped_column(DateTime)
     end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

@@ -58,6 +58,35 @@ async def upload_homepage_hero(
     return {"key": key, "url": url}
 
 
+@router.post("/content-image")
+async def upload_content_image(
+    file: UploadFile = File(...),
+    current_user=Depends(require_admin),
+):
+    content_type = (file.content_type or "").lower()
+    image_format = COURSE_THUMBNAIL_FORMATS.get(content_type)
+    if image_format is None:
+        raise HTTPException(status_code=415, detail="Content images must be JPEG, PNG, or WebP images")
+
+    contents = await file.read(MAX_COURSE_THUMBNAIL_SIZE + 1)
+    if len(contents) > MAX_COURSE_THUMBNAIL_SIZE:
+        raise HTTPException(status_code=413, detail="Content images must be 5 MB or smaller")
+    if not contents or not image_format[1](contents):
+        raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
+
+    key = f"content-images/{current_user.id}/{uuid4().hex}{image_format[0]}"
+    try:
+        storage = StorageService()
+        storage.upload_file(key, contents, content_type)
+        url = storage.get_public_url(key)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Unable to upload content image") from exc
+
+    return {"key": key, "url": url}
+
+
 @router.post("/upload")
 async def upload_file(
     file: UploadFile = File(...),

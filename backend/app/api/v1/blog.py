@@ -57,6 +57,10 @@ async def get_post(slug: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/", response_model=BlogPostResponse, status_code=201)
 async def create_post(payload: BlogPostCreate, current_user=Depends(require_admin), db: AsyncSession = Depends(get_db)):
+    existing = await db.execute(select(BlogPost.id).where(BlogPost.slug == payload.slug))
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=409, detail="A blog post with this URL slug already exists")
+
     post = BlogPost(
         **payload.model_dump(),
         author_id=current_user.id,
@@ -76,6 +80,13 @@ async def update_post(slug: str, payload: BlogPostUpdate, current_user=Depends(r
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
     updates = payload.model_dump(exclude_unset=True)
+    next_slug = updates.get("slug", post.slug)
+    if next_slug != post.slug:
+        existing = await db.execute(
+            select(BlogPost.id).where(BlogPost.slug == next_slug, BlogPost.id != post.id)
+        )
+        if existing.scalar_one_or_none() is not None:
+            raise HTTPException(status_code=409, detail="A blog post with this URL slug already exists")
     for field, value in updates.items():
         setattr(post, field, value)
     if post.is_published and post.published_at is None:

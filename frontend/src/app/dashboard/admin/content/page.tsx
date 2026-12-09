@@ -5,6 +5,7 @@ import axios from "axios";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
+import ContentImageField from "@/components/uploads/ContentImageField";
 
 type BlogFormState = {
   title: string;
@@ -19,6 +20,7 @@ type BlogFormState = {
 type EventFormState = {
   title: string;
   description: string;
+  image_url: string;
   start_date: string;
   end_date: string;
   type: string;
@@ -40,6 +42,7 @@ const emptyPostForm = (): BlogFormState => ({
 const emptyEventForm = (): EventFormState => ({
   title: "",
   description: "",
+  image_url: "",
   start_date: "",
   end_date: "",
   type: "",
@@ -69,11 +72,14 @@ export default function AdminContentPage() {
     if (requestedTab === "blog" || requestedTab === "events") setTab(requestedTab);
   }, []);
 
-  const { data: blogPosts = [], isLoading: blogLoading } = useQuery({
+  const { data: blogPosts = [], isLoading: blogLoading, isError: blogError } = useQuery({
     queryKey: ["admin-blog"],
     queryFn: async () => (await api.get("/blog/manage")).data,
   });
-  const { data: events = [] } = useQuery({ queryKey: ["admin-events"], queryFn: async () => (await api.get("/events")).data });
+  const { data: events = [], isLoading: eventsLoading, isError: eventsError } = useQuery({
+    queryKey: ["admin-events"],
+    queryFn: async () => (await api.get("/events")).data,
+  });
   const { data: paymentsData } = useQuery({ queryKey: ["admin-payments"], queryFn: async () => (await api.get("/payments/history")).data });
   const { data: certificates = [] } = useQuery({
     queryKey: ["admin-certificates"],
@@ -100,6 +106,7 @@ export default function AdminContentPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-blog"] });
       qc.invalidateQueries({ queryKey: ["public-blog"] });
+      qc.invalidateQueries({ queryKey: ["public-blog-post"] });
       toast.success(editingPostSlug ? "Blog post saved" : postForm.is_published ? "Blog post published" : "Draft saved");
       setPostForm(emptyPostForm());
       setEditingPostSlug(null);
@@ -116,6 +123,7 @@ export default function AdminContentPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-blog"] });
       qc.invalidateQueries({ queryKey: ["public-blog"] });
+      qc.invalidateQueries({ queryKey: ["public-blog-post"] });
       toast.success("Blog post removed");
     },
     onError: () => toast.error("Unable to remove blog post"),
@@ -126,6 +134,7 @@ export default function AdminContentPage() {
       const payload = {
         title: eventForm.title.trim(),
         description: eventForm.description.trim() || null,
+        image_url: eventForm.image_url || null,
         start_date: toIsoDateTime(eventForm.start_date),
         end_date: toIsoDateTime(eventForm.end_date),
         type: eventForm.type.trim() || null,
@@ -188,14 +197,14 @@ export default function AdminContentPage() {
     <div className="min-h-full page-light p-6 text-slate-950">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black tracking-tight">Content & Payments</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage blog posts, events, certificates, and payment records.</p>
+          <h1 className="text-2xl font-black tracking-tight text-slate-950">Content studio</h1>
+          <p className="mt-1 text-sm text-slate-500">Publish academy stories, promote events, and manage platform content.</p>
         </div>
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
+      <div className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
         {(["blog", "events", "payments", "certificates", "appearance"] as const).map((item) => (
-          <button key={item} onClick={() => setTab(item)} className={`rounded-lg px-4 py-2 text-sm capitalize ${tab === item ? "bg-brand-500 text-white" : "text-slate-500 hover:text-slate-900"}`}>
+          <button key={item} onClick={() => setTab(item)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold capitalize transition ${tab === item ? "bg-gradient-to-r from-[#10356c] to-brand-500 text-white shadow-md shadow-blue-900/15" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
             {item}
           </button>
         ))}
@@ -204,15 +213,16 @@ export default function AdminContentPage() {
       {tab === "appearance" && <HomepageHeroManager />}
 
       {tab === "blog" && (
-        <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div className="space-y-4 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+          <div className="rounded-2xl bg-gradient-to-r from-[#071733] via-[#10356c] to-[#1a6ebf] px-5 py-5 text-white">
             <div>
-              <h2 className="font-bold">Blog posts</h2>
-              <p className="mt-1 text-sm text-slate-500">Write a post, save it as a draft, or publish it to the public blog.</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">Editorial studio</p>
+              <h2 className="mt-1 text-xl font-black">Blog articles</h2>
+              <p className="mt-1 text-sm text-blue-100/80">Share learning insights, academy news, and student stories. Published articles appear on the public blog.</p>
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <form onSubmit={submitPost} className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50 p-4">
+            <form onSubmit={submitPost} className="space-y-3 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/70 to-white p-4">
               <label className="block text-sm font-medium">Title
                 <input required maxLength={255} value={postForm.title} onChange={(e) => setPostForm((prev) => ({ ...prev, title: e.target.value }))} placeholder="Post title" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
@@ -222,9 +232,7 @@ export default function AdminContentPage() {
               <label className="block text-sm font-medium">Category
                 <input maxLength={100} value={postForm.category} onChange={(e) => setPostForm((prev) => ({ ...prev, category: e.target.value }))} placeholder="News, learning, updates..." className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
-              <label className="block text-sm font-medium">Cover image URL (optional)
-                <input type="url" value={postForm.cover_url} onChange={(e) => setPostForm((prev) => ({ ...prev, cover_url: e.target.value }))} placeholder="https://..." className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
-              </label>
+              <ContentImageField label="Article cover image" value={postForm.cover_url} onChange={(cover_url) => setPostForm((prev) => ({ ...prev, cover_url }))} />
               <label className="block text-sm font-medium">Excerpt
                 <textarea value={postForm.excerpt} onChange={(e) => setPostForm((prev) => ({ ...prev, excerpt: e.target.value }))} rows={3} placeholder="Short summary shown in the blog list" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
@@ -244,8 +252,10 @@ export default function AdminContentPage() {
             </form>
             <div className="space-y-3">
               {blogLoading && <p className="text-sm text-slate-500">Loading posts...</p>}
+              {blogError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Could not load articles. Please retry.</p>}
               {blogPosts.map((post: any) => (
-                <div key={post.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div key={post.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  {post.cover_url && <img src={post.cover_url} alt="" className="mb-3 h-32 w-full rounded-lg object-cover" />}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{post.title}</p>
@@ -259,25 +269,27 @@ export default function AdminContentPage() {
                   </div>
                 </div>
               ))}
-              {!blogLoading && !blogPosts.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">No posts yet. Create your first post here.</p>}
+              {!blogLoading && !blogError && !blogPosts.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">No posts yet. Create your first post here.</p>}
             </div>
           </div>
         </div>
       )}
 
       {tab === "events" && (
-        <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div className="space-y-4 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+          <div className="rounded-2xl bg-gradient-to-r from-[#071733] via-[#15346b] to-[#5874c7] px-5 py-5 text-white">
             <div>
-              <h2 className="font-bold">Events</h2>
-              <p className="mt-1 text-sm text-slate-500">Create and manage events displayed on the public events page.</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">Events calendar</p>
+              <h2 className="mt-1 text-xl font-black">Event announcements</h2>
+              <p className="mt-1 text-sm text-blue-100/80">Promote workshops, webinars, and academy sessions with schedules, attendance details, registration links, and event artwork.</p>
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <form onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50 p-4">
+            <form onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-indigo-100 bg-gradient-to-b from-indigo-50/70 to-white p-4">
               <label className="block text-sm font-medium">Title
                 <input required maxLength={255} value={eventForm.title} onChange={(e) => setEventForm((prev) => ({ ...prev, title: e.target.value }))} placeholder="Event title" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
+              <ContentImageField label="Event banner image" value={eventForm.image_url} onChange={(image_url) => setEventForm((prev) => ({ ...prev, image_url }))} />
               <label className="block text-sm font-medium">Description
                 <textarea value={eventForm.description} onChange={(e) => setEventForm((prev) => ({ ...prev, description: e.target.value }))} rows={4} placeholder="What should attendees know?" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
@@ -307,7 +319,8 @@ export default function AdminContentPage() {
             </form>
             <div className="space-y-3">
               {events.map((event: any) => (
-                <div key={event.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div key={event.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  {event.image_url && <img src={event.image_url} alt="" className="mb-3 h-32 w-full rounded-lg object-cover" />}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{event.title}</p>
@@ -315,13 +328,15 @@ export default function AdminContentPage() {
                       <p className="mt-1 text-xs text-slate-500">{event.is_online ? "Online" : event.location || "In person"}{event.type ? ` · ${event.type}` : ""}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => { setEditingEventId(event.id); setEventForm({ title: event.title, description: event.description ?? "", start_date: toLocalDateTime(event.start_date), end_date: toLocalDateTime(event.end_date), type: event.type ?? "", location: event.location ?? "", link: event.link ?? "", is_online: event.is_online }); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-brand-600 hover:bg-slate-50">Edit</button>
+                      <button type="button" onClick={() => { setEditingEventId(event.id); setEventForm({ title: event.title, description: event.description ?? "", image_url: event.image_url ?? "", start_date: toLocalDateTime(event.start_date), end_date: toLocalDateTime(event.end_date), type: event.type ?? "", location: event.location ?? "", link: event.link ?? "", is_online: event.is_online }); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-brand-600 hover:bg-slate-50">Edit</button>
                       <button type="button" onClick={() => deleteEvent.mutate(event.id)} className="rounded-lg border border-rose-500/20 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50">Delete</button>
                     </div>
                   </div>
                 </div>
               ))}
-              {!events.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">No events yet. Create the first one here.</p>}
+              {eventsLoading && <p className="text-sm text-slate-500">Loading events...</p>}
+              {eventsError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Could not load events. Please retry.</p>}
+              {!eventsLoading && !eventsError && !events.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">No events yet. Create the first one here.</p>}
             </div>
           </div>
         </div>
