@@ -248,7 +248,7 @@ export default function CourseDetailPage() {
                       href="/auth/login"
                       className="block w-full rounded-2xl bg-brand-500 py-4 text-center font-bold text-white transition-all hover:bg-brand-600"
                     >
-                      Sign in as a student to apply
+                      Apply
                     </Link>
                   ) : alreadyApplied ? (
                     <Link
