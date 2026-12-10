@@ -6,6 +6,7 @@ import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 import ContentImageField from "@/components/uploads/ContentImageField";
+import { CalendarDays, FileText, CreditCard, Award, Image as ImageIcon } from "lucide-react";
 
 type BlogFormState = {
   title: string;
@@ -58,6 +59,14 @@ const toLocalDateTime = (value?: string | null) => {
 };
 
 const toIsoDateTime = (value: string) => value ? new Date(value).toISOString() : null;
+
+const contentTabs = [
+  { id: "blog", label: "Blog publishing", icon: FileText },
+  { id: "events", label: "Event publishing", icon: CalendarDays },
+  { id: "payments", label: "Payments", icon: CreditCard },
+  { id: "certificates", label: "Certificates", icon: Award },
+  { id: "appearance", label: "Appearance", icon: ImageIcon },
+] as const;
 
 export default function AdminContentPage() {
   const qc = useQueryClient();
@@ -203,9 +212,9 @@ export default function AdminContentPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-        {(["blog", "events", "payments", "certificates", "appearance"] as const).map((item) => (
-          <button key={item} onClick={() => setTab(item)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold capitalize transition ${tab === item ? "bg-gradient-to-r from-[#10356c] to-brand-500 text-white shadow-md shadow-blue-900/15" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
-            {item}
+        {contentTabs.map(({ id, label, icon: Icon }) => (
+          <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${tab === id ? "bg-gradient-to-r from-[#10356c] to-brand-500 text-white shadow-md shadow-blue-900/15" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>
+            <Icon size={16} /> {label}
           </button>
         ))}
       </div>
@@ -218,11 +227,27 @@ export default function AdminContentPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">Editorial studio</p>
               <h2 className="mt-1 text-xl font-black">Blog articles</h2>
-              <p className="mt-1 text-sm text-blue-100/80">Share learning insights, academy news, and student stories. Published articles appear on the public blog.</p>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-blue-100/80">Create editorial content—learning guides, academy updates, and student stories. Articles can be saved as drafts or published to the public blog.</p>
             </div>
           </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { title: "Long-form writing", detail: "A headline, excerpt, and full article body." },
+              { title: "Editorial organization", detail: "Add a category and a reader-friendly URL." },
+              { title: "Draft or publish", detail: "Keep it private while editing, then publish." },
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
+                <p className="text-sm font-bold text-slate-900">{item.title}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{item.detail}</p>
+              </div>
+            ))}
+          </div>
           <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <form onSubmit={submitPost} className="space-y-3 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/70 to-white p-4">
+            <form onSubmit={submitPost} className="space-y-4 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/70 to-white p-5">
+              <div className="border-b border-blue-100 pb-3">
+                <h3 className="font-bold text-slate-950">{editingPostSlug ? "Edit blog article" : "Write an article"}</h3>
+                <p className="mt-1 text-xs text-slate-500">Blog content is written for readers; it does not require an event date or registration link.</p>
+              </div>
               <label className="block text-sm font-medium">Title
                 <input required maxLength={255} value={postForm.title} onChange={(e) => setPostForm((prev) => ({ ...prev, title: e.target.value }))} placeholder="Post title" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
@@ -277,15 +302,31 @@ export default function AdminContentPage() {
 
       {tab === "events" && (
         <div className="space-y-4 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-          <div className="rounded-2xl bg-gradient-to-r from-[#071733] via-[#15346b] to-[#5874c7] px-5 py-5 text-white">
+          <div className="rounded-2xl bg-gradient-to-r from-[#11183b] via-[#273878] to-[#7062d6] px-5 py-5 text-white">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">Events calendar</p>
-              <h2 className="mt-1 text-xl font-black">Event announcements</h2>
-              <p className="mt-1 text-sm text-blue-100/80">Promote workshops, webinars, and academy sessions with schedules, attendance details, registration links, and event artwork.</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-200">Events calendar</p>
+              <h2 className="mt-1 text-xl font-black">Event publishing</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-violet-100/85">Create time-sensitive announcements for webinars, workshops, and academy sessions. Events appear on the public events page with their schedule and attendance information as soon as they are saved.</p>
             </div>
           </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { title: "When", detail: "Set a start time and optional end time." },
+              { title: "Where", detail: "Choose online or in-person and add the venue." },
+              { title: "Attend", detail: "Add a join or registration link for visitors." },
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+                <p className="text-sm font-bold text-slate-900">{item.title}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{item.detail}</p>
+              </div>
+            ))}
+          </div>
           <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <form onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-indigo-100 bg-gradient-to-b from-indigo-50/70 to-white p-4">
+            <form onSubmit={submitEvent} className="space-y-4 rounded-2xl border border-violet-100 bg-gradient-to-b from-violet-50/70 to-white p-5">
+              <div className="border-b border-violet-100 pb-3">
+                <h3 className="font-bold text-slate-950">{editingEventId ? "Edit event details" : "Schedule an event"}</h3>
+                <p className="mt-1 text-xs text-slate-500">Event posts focus on attendance: date, time, venue or online access, and registration.</p>
+              </div>
               <label className="block text-sm font-medium">Title
                 <input required maxLength={255} value={eventForm.title} onChange={(e) => setEventForm((prev) => ({ ...prev, title: e.target.value }))} placeholder="Event title" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
