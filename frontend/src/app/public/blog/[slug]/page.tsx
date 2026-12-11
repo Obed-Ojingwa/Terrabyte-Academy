@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 import PublicHeader from "@/components/ui/PublicHeader";
+import BlogArticleContent from "@/components/blog/BlogArticleContent";
+import BlogImageGallery from "@/components/blog/BlogImageGallery";
 
 export default function BlogPostPage() {
   const params = useParams();
@@ -34,7 +36,10 @@ export default function BlogPostPage() {
             <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">{post.category || "Terrabyte Academy"}</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight">{post.title}</h1>
             {post.excerpt && <p className="mt-5 text-lg text-slate-600">{post.excerpt}</p>}
-            <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-slate-800">{post.content}</div>
+            <BlogImageGallery images={post.content_images ?? []} />
+            <div className="mt-8">
+              <BlogArticleContent content={post.content} />
+            </div>
           </article>
         )}
       </main>
