@@ -11,6 +11,7 @@ class BlogPostResponse(BaseModel):
     excerpt: Optional[str] = None
     content: Optional[str] = None
     cover_url: Optional[str] = None
+    content_images: list[str] = Field(default_factory=list, max_length=4)
     category: Optional[str] = None
     is_published: bool
     published_at: Optional[datetime] = None
@@ -25,6 +26,7 @@ class BlogPostCreate(BaseModel):
     content: Optional[str] = None
     excerpt: Optional[str] = None
     cover_url: Optional[str] = None
+    content_images: list[str] = Field(default_factory=list, max_length=4)
     category: Optional[str] = None
     is_published: bool = False
 
@@ -35,6 +37,7 @@ class BlogPostUpdate(BaseModel):
     content: Optional[str] = None
     excerpt: Optional[str] = None
     cover_url: Optional[str] = None
+    content_images: list[str] = Field(default_factory=list, max_length=4)
     category: Optional[str] = None
     is_published: Optional[bool] = None
 

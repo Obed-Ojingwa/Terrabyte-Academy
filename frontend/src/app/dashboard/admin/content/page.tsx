@@ -6,6 +6,8 @@ import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 import ContentImageField from "@/components/uploads/ContentImageField";
+import ContentImageGalleryField from "@/components/uploads/ContentImageGalleryField";
+import BlogContentEditor from "@/components/blog/BlogContentEditor";
 import { CalendarDays, FileText, CreditCard, Award, Image as ImageIcon } from "lucide-react";
 
 type BlogFormState = {
@@ -15,6 +17,7 @@ type BlogFormState = {
   content: string;
   category: string;
   cover_url: string;
+  content_images: string[];
   is_published: boolean;
 };
 
@@ -37,6 +40,7 @@ const emptyPostForm = (): BlogFormState => ({
   content: "",
   category: "",
   cover_url: "",
+  content_images: [],
   is_published: false,
 });
 
@@ -72,6 +76,7 @@ export default function AdminContentPage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"blog" | "events" | "payments" | "certificates" | "appearance">("blog");
   const [postForm, setPostForm] = useState<BlogFormState>(emptyPostForm);
+  const [postImagesUploading, setPostImagesUploading] = useState(false);
   const [editingPostSlug, setEditingPostSlug] = useState<string | null>(null);
   const [eventForm, setEventForm] = useState<EventFormState>(emptyEventForm);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
@@ -108,6 +113,7 @@ export default function AdminContentPage() {
         content: postForm.content.trim(),
         category: postForm.category.trim() || null,
         cover_url: postForm.cover_url.trim() || null,
+        content_images: postForm.content_images,
         is_published: postForm.is_published,
       };
       return editingPostSlug ? api.put(`/blog/${editingPostSlug}`, payload) : api.post("/blog", payload);
@@ -190,6 +196,10 @@ export default function AdminContentPage() {
 
   const submitPost = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (postImagesUploading) {
+      toast.error("Wait for supporting images to finish uploading before saving.");
+      return;
+    }
     savePost.mutate();
   };
 
@@ -261,16 +271,22 @@ export default function AdminContentPage() {
               <label className="block text-sm font-medium">Excerpt
                 <textarea value={postForm.excerpt} onChange={(e) => setPostForm((prev) => ({ ...prev, excerpt: e.target.value }))} rows={3} placeholder="Short summary shown in the blog list" className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
               </label>
-              <label className="block text-sm font-medium">Post content
-                <textarea required value={postForm.content} onChange={(e) => setPostForm((prev) => ({ ...prev, content: e.target.value }))} rows={10} placeholder="Write the full post here..." className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950" />
-              </label>
+              <ContentImageGalleryField
+                images={postForm.content_images}
+                onChange={(content_images) => setPostForm((prev) => ({ ...prev, content_images }))}
+                onUploadingChange={setPostImagesUploading}
+              />
+              <BlogContentEditor
+                value={postForm.content}
+                onChange={(content) => setPostForm((prev) => ({ ...prev, content }))}
+              />
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={postForm.is_published} onChange={(e) => setPostForm((prev) => ({ ...prev, is_published: e.target.checked }))} />
                 Publish immediately (otherwise save as draft)
               </label>
               <div className="flex flex-wrap gap-2">
-                <button disabled={savePost.isPending} className="rounded-xl bg-brand-500 px-4 py-2 text-sm text-white disabled:opacity-60">
-                  {savePost.isPending ? "Saving..." : editingPostSlug ? "Save changes" : postForm.is_published ? "Publish post" : "Save draft"}
+                <button disabled={savePost.isPending || postImagesUploading} className="rounded-xl bg-brand-500 px-4 py-2 text-sm text-white disabled:opacity-60">
+                  {postImagesUploading ? "Uploading images..." : savePost.isPending ? "Saving..." : editingPostSlug ? "Save changes" : postForm.is_published ? "Publish post" : "Save draft"}
                 </button>
                 {editingPostSlug && <button type="button" onClick={() => { setEditingPostSlug(null); setPostForm(emptyPostForm()); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600">Cancel editing</button>}
               </div>
@@ -288,7 +304,7 @@ export default function AdminContentPage() {
                       <span className={`mt-2 inline-flex rounded-full px-2 py-1 text-xs ${post.is_published ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{post.is_published ? "Published" : "Draft"}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => { setEditingPostSlug(post.slug); setPostForm({ title: post.title, slug: post.slug, excerpt: post.excerpt ?? "", content: post.content ?? "", category: post.category ?? "", cover_url: post.cover_url ?? "", is_published: post.is_published }); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-brand-600 hover:bg-slate-50">Edit</button>
+                      <button type="button" onClick={() => { setEditingPostSlug(post.slug); setPostForm({ title: post.title, slug: post.slug, excerpt: post.excerpt ?? "", content: post.content ?? "", category: post.category ?? "", cover_url: post.cover_url ?? "", content_images: post.content_images ?? [], is_published: post.is_published }); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-brand-600 hover:bg-slate-50">Edit</button>
                       <button type="button" onClick={() => deletePost.mutate(post.slug)} className="rounded-lg border border-rose-500/20 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50">Delete</button>
                     </div>
                   </div>
