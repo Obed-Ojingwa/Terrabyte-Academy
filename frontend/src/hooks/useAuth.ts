@@ -15,6 +15,16 @@ type RegisterFormData = {
   confirm_password: string;
 };
 
+export function dashboardPathForRole(role: string): string {
+  const redirects: Record<string, string> = {
+    super_admin: "/dashboard/superadmin",
+    admin: "/dashboard/admin",
+    tutor: "/dashboard/tutor",
+    student: "/dashboard/student",
+  };
+  return redirects[role] || "/";
+}
+
 export function useLogin() {
   const { login } = useAuthStore();
   const router = useRouter();
@@ -22,8 +32,7 @@ export function useLogin() {
     mutationFn: async (data: { email: string; password: string }) => (await api.post("/auth/login", data)).data,
     onSuccess: (data) => {
       login(data.user, data.access_token, data.refresh_token);
-      const redirects: Record<string, string> = { super_admin: "/dashboard/superadmin", admin: "/dashboard/admin", tutor: "/dashboard/tutor", student: "/dashboard/student" };
-      router.push(redirects[data.user.role.name] || "/");
+      router.push(dashboardPathForRole(data.user.role.name));
       toast.success(`Welcome back, ${data.user.first_name}!`);
     },
     onError: () => toast.error("Invalid email or password"),

@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MIN: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
 
     AWS_ACCESS_KEY: str = ""
     AWS_SECRET_KEY: str = ""

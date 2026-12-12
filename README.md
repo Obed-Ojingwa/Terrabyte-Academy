@@ -29,6 +29,16 @@ cp .env.example .env.local  # Edit with your credentials
 npm run dev
 ```
 
+### Google sign-in with Supabase
+1. In Supabase, open **Authentication → Providers → Google**, enable Google, and add your Google OAuth client ID and secret. In Google Cloud, add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
+2. In Supabase **Authentication → URL Configuration**, add your deployed frontend callback URL (for example, `https://academy.terrabyte.ng/auth/callback`) and local URL `http://localhost:3000/auth/callback` to the redirect URL allow list. Set the site URL to your production frontend.
+3. Set these frontend environment variables in `.env.local` and your frontend host (for example, Vercel):
+   - `NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<Supabase anon or publishable key>`
+4. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the same values in the backend environment (including Render), then redeploy both apps.
+
+The Google button uses Supabase PKCE, then exchanges the verified Google identity for the app's existing JWT session. New Google users are created as students; an existing account's role is preserved. The student role must already be seeded. Never put the Google client secret or Supabase service-role key in frontend variables; only the anon/publishable key belongs there.
+
 ### 3. Celery (background jobs)
 ```bash
 cd backend

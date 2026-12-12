@@ -6,6 +6,7 @@ import Link from "next/link";
 import BrandLogo from "@/components/ui/BrandLogo";
 import { useLogin } from "@/hooks/useAuth";
 import { useState } from "react";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 const schema = z.object({ email: z.string().email("Enter a valid email"), password: z.string().min(6, "At least 6 characters") });
 type FormData = z.infer<typeof schema>;
@@ -44,6 +45,8 @@ export default function LoginPage() {
           </div>
           <h1 className="text-3xl font-black text-white mb-1 tracking-tight">Welcome back</h1>
           <p className="text-white/70 text-sm mb-10">Sign in to continue your learning journey</p>
+          <GoogleAuthButton />
+          <div className="relative my-7"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/10" /></div><div className="relative flex justify-center"><span className="bg-[#040d1c] px-3 text-xs uppercase tracking-widest text-white/40">or sign in with email</span></div></div>
           <form onSubmit={handleSubmit((d) => login(d))} className="space-y-5">
             <div>
               <label className="block text-xs font-semibold text-white/70 uppercase tracking-widest mb-2">Email Address</label>

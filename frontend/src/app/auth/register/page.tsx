@@ -5,6 +5,7 @@ import { z } from "zod";
 import BrandLogo from "@/components/ui/BrandLogo";
 import Link from "next/link";
 import { useRegister } from "@/hooks/useAuth";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 const schema = z.object({
   first_name: z.string().trim().min(1, "Required").max(100),
@@ -35,6 +36,8 @@ export default function RegisterPage() {
           <p className="text-black/60 text-sm mt-2">Join 2,400+ students already learning</p>
         </div>
         <div className="page-surface rounded-3xl p-8">
+          <GoogleAuthButton />
+          <div className="relative my-6"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div><div className="relative flex justify-center"><span className="bg-white px-3 text-xs font-semibold uppercase tracking-widest text-slate-400">or create account with email</span></div></div>
           <form onSubmit={handleSubmit((d) => reg(d))} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">First Name</label><input {...register("first_name")} placeholder="Adaeze" className={inputCls} />{errors.first_name && <p className="text-red-600 text-xs mt-1">⚠ {errors.first_name.message}</p>}</div>

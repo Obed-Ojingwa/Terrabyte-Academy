@@ -104,6 +104,10 @@ class RefreshRequest(BaseModel):
     refresh_token: str
 
 
+class GoogleOAuthRequest(BaseModel):
+    access_token: str = Field(min_length=20, max_length=8192)
+
+
 class RefreshTokenResponse(BaseModel):
     access_token: str
     refresh_token: str

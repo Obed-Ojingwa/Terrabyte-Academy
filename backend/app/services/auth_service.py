@@ -1,7 +1,9 @@
 import uuid
+import secrets
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, status
 from app.models.user import User, Role
 from app.schemas.auth import RegisterRequest, LoginRequest, RefreshTokenResponse, TokenResponse, UserResponse
@@ -41,6 +43,63 @@ class AuthService:
         user = result.scalar_one_or_none()
         if not user or not verify_password(payload.password, user.password_hash):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+        if not user.is_active:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
+        await self.db.refresh(user, ["role"])
+        return self._build_tokens(user)
+
+    async def login_with_google_identity(
+        self,
+        *,
+        email: str,
+        first_name: str,
+        last_name: str,
+        avatar_url: str | None,
+    ) -> TokenResponse:
+        normalized_email = email.strip().lower()
+        result = await self.db.execute(
+            select(User).where(func.lower(User.email) == normalized_email)
+        )
+        user = result.scalar_one_or_none()
+
+        if user is None:
+            role_result = await self.db.execute(select(Role).where(Role.name == "student"))
+            student_role = role_result.scalar_one_or_none()
+            if student_role is None:
+                raise HTTPException(status_code=500, detail="Student role not found. Run DB seed.")
+
+            user = User(
+                email=normalized_email,
+                password_hash=hash_password(secrets.token_urlsafe(48)),
+                first_name=first_name,
+                last_name=last_name,
+                avatar_url=avatar_url,
+                role_id=student_role.id,
+                is_verified=True,
+            )
+            self.db.add(user)
+            try:
+                await self.db.commit()
+            except IntegrityError:
+                await self.db.rollback()
+                result = await self.db.execute(
+                    select(User).where(func.lower(User.email) == normalized_email)
+                )
+                user = result.scalar_one_or_none()
+                if user is None:
+                    raise
+        else:
+            if not user.is_active:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
+            user.is_verified = True
+            if not user.first_name:
+                user.first_name = first_name
+            if not user.last_name:
+                user.last_name = last_name
+            if not user.avatar_url and avatar_url:
+                user.avatar_url = avatar_url
+            await self.db.commit()
+
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
         await self.db.refresh(user, ["role"])

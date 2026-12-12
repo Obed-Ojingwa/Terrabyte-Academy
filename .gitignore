@@ -17,6 +17,7 @@ backend/tests/*
 !backend/tests/test_course_payment_access.py
 !backend/tests/test_payment_workflow.py
 !backend/tests/test_user_avatar.py
+!backend/tests/test_google_auth.py
 backend/verify_admin.py
 backend/seed_data.py
 
