@@ -1,9 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
+import type { Course } from "@/types/course";
+
+type CourseListResponse = { items: Course[] };
 
 export function useCourses(filters?: Record<string, string>) {
-  return useQuery({ queryKey: ["courses", filters], queryFn: async () => (await api.get("/courses", { params: filters })).data });
+  return useQuery({
+    queryKey: ["courses", filters],
+    queryFn: async () => (await api.get<CourseListResponse>("/courses", { params: filters })).data,
+  });
 }
 
 export function useCourse(id: string) {
@@ -11,7 +17,10 @@ export function useCourse(id: string) {
 }
 
 export function usePopularCourses(limit = 6) {
-  return useQuery({ queryKey: ["popular-courses", limit], queryFn: async () => (await api.get("/courses/suggestions", { params: { limit } })).data });
+  return useQuery({
+    queryKey: ["popular-courses", limit],
+    queryFn: async () => (await api.get<Course[]>("/courses/suggestions", { params: { limit } })).data,
+  });
 }
 
 export function useMyEnrollments() {
