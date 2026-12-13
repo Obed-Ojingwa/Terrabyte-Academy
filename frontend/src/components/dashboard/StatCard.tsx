@@ -7,13 +7,13 @@ const colorMap = { blue: "bg-blue-500/10 text-blue-600", green: "bg-emerald-500/
 
 export default function StatCard({ label, value, icon, color = "blue", change }: Props) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
-        <div className={cn("p-2 rounded-xl", colorMap[color])}>{icon}</div>
-        {change !== undefined && <span className={cn("text-[10px] font-semibold px-2 py-1 rounded-full", change >= 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600")}>{change >= 0 ? "+" : ""}{change}%</span>}
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.035)] transition-shadow hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+      <div className="flex items-center gap-3">
+        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", colorMap[color])}>{icon}</div>
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">{label}</p>
+        {change !== undefined && <span className={cn("rounded-full px-2 py-1 text-[10px] font-semibold", change >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>{change >= 0 ? "+" : ""}{change}%</span>}
       </div>
-      <p className="text-2xl font-black text-slate-950">{value}</p>
-      <p className="text-xs text-slate-500 mt-1">{label}</p>
+      <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950">{value}</p>
     </div>
   );
 }

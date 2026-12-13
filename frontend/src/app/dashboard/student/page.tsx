@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { useAuthStore } from "@/store/authStore";
 import StatCard from "@/components/dashboard/StatCard";
 import { BookOpen, CheckCircle, Trophy, Award, ArrowRight, LockKeyhole } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -10,7 +9,6 @@ import PaystackButton from "@/components/payments/PaystackButton";
 
 export default function StudentDashboard() {
   const qc = useQueryClient();
-  const { user } = useAuthStore();
   const [reportingCourseId, setReportingCourseId] = useState<string | null>(null);
   const [paymentReference, setPaymentReference] = useState("");
   const [paymentMessage, setPaymentMessage] = useState("");
@@ -54,6 +52,8 @@ export default function StudentDashboard() {
   });
 
   const enrollments = useMemo(() => dashboard?.enrollments ?? [], [dashboard]);
+  const activeEnrollment = enrollments.find((enrollment: any) => enrollment.status === "active");
+  const progressPercent = Math.min(100, Math.max(0, Number(activeEnrollment?.progress ?? stats?.completion_rate ?? 0)));
   const latestPaymentByCourse = useMemo(() => {
     const paymentByCourse = new Map<string, any>();
     for (const payment of paymentsData?.items ?? []) {
@@ -69,67 +69,78 @@ export default function StudentDashboard() {
   );
 
   return (
-    <div className="p-6 space-y-8 page-light min-h-full text-slate-950">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-slate-950 tracking-tight">Welcome back, {user?.first_name}!</h1>
-          <p className="text-slate-500 text-sm mt-1">Here&apos;s your learning progress overview.</p>
-        </div>
-        {user?.avatar_url ? (
-          <img src={user.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-sm font-bold text-white">{user?.first_name?.[0]}{user?.last_name?.[0]}</div>
-        )}
+    <div className="page-light min-h-full space-y-6 p-5 text-slate-950 sm:p-7 lg:p-8">
+
+      <div className="flex justify-end">
+        <a
+          href="/dashboard/student/feedback"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#17243f] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
+        >
+          Submit course feedback <ArrowRight size={14} />
+        </a>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <StatCard label="Enrolled" value={stats?.enrolled ?? 0} icon={<BookOpen size={16}/>} color="blue" />
         <StatCard label="Completed" value={stats?.completed ?? 0} icon={<CheckCircle size={16}/>} color="green" />
         <StatCard label="Assignments" value={stats?.assignments ?? 0} icon={<Trophy size={16}/>} color="yellow" />
         <StatCard label="Certificates" value={stats?.certificates ?? 0} icon={<Award size={16}/>} color="purple" />
       </div>
 
-      <div className="flex justify-end">
-        <a href="/dashboard/student/feedback" className="text-sm text-brand-600 hover:underline">Submit course feedback →</a>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-4">
-        <div className="page-surface rounded-3xl p-5 shadow-sm">
-          <h2 className="font-bold text-slate-950 text-sm mb-4">Progress snapshot</h2>
-          <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-4 text-sm text-slate-700">
-            <div className="flex items-center justify-between">
-              <span>Completion rate</span>
-              <span className="font-semibold text-slate-950">{stats?.completion_rate ?? 0}%</span>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-5 text-base font-bold text-slate-950">Progress snapshot</h2>
+          {activeEnrollment ? (
+            <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+              <p className="text-sm font-semibold text-slate-900">{activeEnrollment.course?.title || "Your active course"}</p>
+              <p className="mt-1 text-xs text-slate-500">Keep learning to make progress toward your certificate.</p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${progressPercent}%` }} />
+              </div>
+              <p className="mt-2 text-xs font-medium text-slate-500">{progressPercent}% completed</p>
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
-              <div className="h-full rounded-full bg-brand-400" style={{ width: `${stats?.completion_rate ?? 0}%` }} />
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-7 text-center">
+              <p className="text-sm font-medium text-slate-700">Your learning progress will appear here.</p>
+              <a href="/public/courses" className="mt-2 inline-flex text-sm font-semibold text-blue-700 hover:underline">Explore courses →</a>
             </div>
-          </div>
+          )}
         </div>
-        <div className="page-surface rounded-3xl p-5 shadow-sm">
-          <h2 className="font-bold text-slate-950 text-sm mb-4">Next steps</h2>
-          <div className="space-y-2">
-            {nextSteps.map((step:any) => (
-              <div key={step.title} className="rounded-2xl border border-slate-200/70 bg-slate-50 px-3 py-3 text-sm">
-                <div className="font-semibold text-slate-950">{step.title}</div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-5 text-base font-bold text-slate-950">Next steps</h2>
+          <div className="space-y-2.5">
+            {nextSteps.length ? nextSteps.map((step: any) => (
+              <div key={step.title} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+                <div className="font-semibold text-slate-900">{step.title}</div>
                 <div className="mt-1 text-xs text-slate-500">{step.meta}</div>
               </div>
-            ))}
+            )) : (
+              <p className="rounded-xl bg-slate-50 px-4 py-5 text-sm text-slate-500">
+                You&apos;re all caught up. New learning tasks will appear here.
+              </p>
+            )}
           </div>
         </div>
       </div>
 
       <div>
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="font-bold text-slate-950 text-sm">My Courses & Applications</h2>
-          <a href="/dashboard/student/courses" className="text-sm text-brand-600 hover:text-brand-500">View courses →</a>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-bold text-slate-950">My Courses & Applications</h2>
+            <p className="mt-1 text-xs text-slate-500">Pick up where you left off or check an application.</p>
+          </div>
+          <a href="/dashboard/student/courses" className="shrink-0 text-sm font-semibold text-blue-700 hover:text-blue-800">View all <ArrowRight size={14} className="inline" /></a>
         </div>
         <div className="space-y-3">
           {enrollments.map((e: any) => (
-            <div key={e.id} className="rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm">
+            <div key={e.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
               <div className="flex flex-col gap-4 md:flex-row md:items-start">
                 <div className="flex min-w-0 flex-1 gap-4">
-                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-slate-100"><BookOpen size={20} className="text-brand-500"/></div>
+                  {e.course?.thumbnail_url ? (
+                    <img src={e.course.thumbnail_url} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" />
+                  ) : (
+                    <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-blue-50"><BookOpen size={20} className="text-blue-700"/></div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-950">{e.course?.title || "Course"}</p>
                     <p className="mt-1 text-sm text-slate-600">{e.course?.description || "Course description will be available soon."}</p>
@@ -273,7 +284,7 @@ export default function StudentDashboard() {
         </div>
       </div>
 
-      <div className="page-surface rounded-3xl p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-slate-950">Recent certificates</h2>
           <a href="/dashboard/student/certificates" className="text-sm text-brand-600 hover:text-brand-500">View all <ArrowRight size={14} className="inline" /></a>
