@@ -4,8 +4,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import PublicHeader from "@/components/ui/PublicHeader";
-import { CONTACT_EMAIL, CONTACT_PHONE_NUMBERS, WHATSAPP_URL } from "@/lib/contact";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE_NUMBERS,
+  OFFICE_ADDRESS,
+  OFFICE_DIRECTIONS_URL,
+  OFFICE_MAP_EMBED_URL,
+  WHATSAPP_URL,
+} from "@/lib/contact";
 
 const inputCls = "w-full bg-white/[0.04] border border-white/10 focus:border-[#1a6ebf] text-white placeholder:text-white/20 rounded-xl px-4 py-3.5 text-sm outline-none transition-all focus:ring-1 focus:ring-[#1a6ebf]/40";
 
@@ -28,7 +36,7 @@ export default function ContactPage() {
     { icon: "📧", label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     ...CONTACT_PHONE_NUMBERS.map((phone) => ({ icon: "📞", label: phone.label, value: phone.display, href: phone.href })),
     { icon: "💬", label: "WhatsApp", value: "+23481 0294 4787", href: WHATSAPP_URL },
-    { icon: "📍", label: "Address", value: "Victoria Island, Lagos, Nigeria", href: "#" },
+    { icon: "📍", label: "Address", value: OFFICE_ADDRESS, href: OFFICE_DIRECTIONS_URL },
     { icon: "🕐", label: "Office Hours", value: "Mon–Fri, 9am – 6pm WAT", href: null },
   ];
 
@@ -88,7 +96,7 @@ export default function ContactPage() {
               </div>
               <div className="rounded-3xl bg-slate-50 p-5">
                 <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">Location</p>
-                <p className="font-semibold text-slate-950">Victoria Island, Lagos</p>
+                <p className="font-semibold leading-6 text-slate-950">{OFFICE_ADDRESS}</p>
               </div>
             </div>
           </div>
@@ -110,7 +118,14 @@ export default function ContactPage() {
                     <div>
                       <p className="text-xs text-black/65 font-semibold uppercase tracking-wider mb-0.5">{item.label}</p>
                       {item.href ? (
-                        <a href={item.href} className="text-sm text-black hover:text-[#5ba3e8] transition-colors">{item.value}</a>
+                        <a
+                          href={item.href}
+                          target={item.label === "Address" ? "_blank" : undefined}
+                          rel={item.label === "Address" ? "noopener noreferrer" : undefined}
+                          className="break-words text-sm text-black transition-colors hover:text-[#5ba3e8]"
+                        >
+                          {item.value}
+                        </a>
                       ) : (
                         <p className="text-sm text-black">{item.value}</p>
                       )}
@@ -135,16 +150,40 @@ export default function ContactPage() {
               <svg className="w-4 h-4 text-black/30 ml-auto group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
             </a>
 
-            {/* Map placeholder */}
-            <div className="page-surface rounded-2xl overflow-hidden">
-              <div className="h-40 bg-slate-100 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-3xl mb-2">📍</div>
-                  <p className="text-white/40 text-xs">Victoria Island, Lagos</p>
-                  <a href="https://maps.google.com" target="_blank" rel="noreferrer" className="text-[#378add] text-xs hover:underline mt-1 block">Open in Google Maps →</a>
+            <section className="page-surface overflow-hidden rounded-3xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
+              <div className="flex items-start justify-between gap-4 p-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Visit our office</p>
+                  <h2 className="mt-1 text-xl font-black text-slate-950">Ikeja Plaza</h2>
+                  <p className="mt-1 text-sm leading-5 text-slate-500">Suite 205, 2nd Floor · Ikeja, Lagos</p>
                 </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-600">
+                  <MapPin size={20} aria-hidden="true" />
+                </span>
               </div>
-            </div>
+              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 sm:aspect-[16/10]">
+                <iframe
+                  title="Map showing Terrabyte Academy at Ikeja Plaza, Lagos"
+                  src={OFFICE_MAP_EMBED_URL}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="absolute inset-0 h-full w-full border-0"
+                  allowFullScreen
+                />
+              </div>
+              <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm leading-6 text-slate-600">{OFFICE_ADDRESS}</p>
+                <a
+                  href={OFFICE_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                >
+                  Get directions
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </section>
           </div>
 
           {/* Contact form */}
