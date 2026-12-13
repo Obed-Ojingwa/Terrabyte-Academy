@@ -1,10 +1,9 @@
-// C:\Users\Melody\Documents\Terrabyte Academy\frontend\src\app\contact\page.tsx
-
 "use client";
+
 import { useState } from "react";
-import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { ArrowUpRight, MapPin } from "lucide-react";
 import PublicHeader from "@/components/ui/PublicHeader";
 import {
   CONTACT_EMAIL,
@@ -15,253 +14,269 @@ import {
   WHATSAPP_URL,
 } from "@/lib/contact";
 
-const inputCls = "w-full bg-white/[0.04] border border-white/10 focus:border-[#1a6ebf] text-white placeholder:text-white/20 rounded-xl px-4 py-3.5 text-sm outline-none transition-all focus:ring-1 focus:ring-[#1a6ebf]/40";
+const socialLinks = [
+  { name: "Facebook", href: "https://web.facebook.com/terrabyteglobal/", icon: FaFacebookF },
+  { name: "Instagram", href: "https://www.instagram.com/terrabyteholdings/", icon: FaInstagram },
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/terrabyte-global-limited/", icon: FaLinkedinIn },
+  { name: "YouTube", href: "https://www.youtube.com/@Terrabyte-global-ltd", icon: FaYoutube },
+];
+
+const fieldClassName =
+  "w-full border-0 border-b border-slate-200 bg-transparent px-0 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-0";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     // TODO: wire to backend /contact endpoint
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((resolve) => setTimeout(resolve, 1200));
     setSent(true);
     setLoading(false);
     toast.success("Message sent! We'll get back to you within 24 hours.");
   };
 
-  const contactInfo = [
-    { icon: "📧", label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-    ...CONTACT_PHONE_NUMBERS.map((phone) => ({ icon: "📞", label: phone.label, value: phone.display, href: phone.href })),
-    { icon: "💬", label: "WhatsApp", value: "+23481 0294 4787", href: WHATSAPP_URL },
-    { icon: "📍", label: "Address", value: OFFICE_ADDRESS, href: OFFICE_DIRECTIONS_URL },
-    { icon: "🕐", label: "Office Hours", value: "Mon–Fri, 9am – 6pm WAT", href: null },
-  ];
-
   return (
-    <div className="page-light min-h-screen text-slate-950">
+    <main className="min-h-screen bg-white font-sans text-slate-950">
       <PublicHeader />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden pt-36 pb-24 px-6 md:px-12">
-        <div className="absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-white/95 to-transparent pointer-events-none" />
-        <div className="absolute right-0 top-10 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl" />
-        <div className="absolute left-0 top-28 h-64 w-64 rounded-full bg-slate-300/30 blur-3xl" />
-        <div className="relative max-w-7xl mx-auto grid gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center">
-          <div className="space-y-8">
-            <div className="max-w-xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.32em] text-brand-500 mb-3">Support made for ambitious learners</p>
-              <h1 className="text-5xl md:text-6xl font-black tracking-tight text-slate-950">Reach out and get expert help choosing the right path.</h1>
-              <p className="mt-6 text-lg leading-relaxed text-slate-600">
-                Our team is ready to answer questions about courses, payments, partnerships, and how you can start your tech career with confidence.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="page-surface rounded-3xl p-6">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-500 mb-3">Fast reply</p>
-                <p className="text-3xl font-black text-slate-950">Under 1 hour</p>
-              </div>
-              <div className="page-surface rounded-3xl p-6">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-500 mb-3">Tailored advice</p>
-                <p className="text-3xl font-black text-slate-950">Course matching</p>
-              </div>
-              <div className="page-surface rounded-3xl p-6">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-500 mb-3">Premium care</p>
-                <p className="text-3xl font-black text-slate-950">Success-focused</p>
-              </div>
-            </div>
+      <section className="mx-auto max-w-[1440px] px-4 pb-0 pt-[5.5rem] sm:px-6 lg:px-8">
+        <div className="relative isolate flex min-h-[230px] items-center overflow-hidden rounded-[1.4rem] bg-[#091437] px-7 py-12 sm:min-h-[260px] sm:px-12 lg:px-16">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_95%,rgba(49,83,255,0.95),transparent_48%),radial-gradient(ellipse_at_56%_0%,rgba(26,41,131,0.9),transparent_45%),radial-gradient(ellipse_at_88%_44%,rgba(66,91,222,0.8),transparent_36%),linear-gradient(115deg,#10184c_0%,#07112b_55%,#111b55_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -right-10 -top-32 -z-10 h-[420px] w-[420px] rounded-full border border-white/10 bg-[radial-gradient(ellipse_at_35%_35%,rgba(97,123,255,0.45),rgba(7,15,43,0.08)_58%,transparent_70%)] shadow-[inset_0_0_80px_rgba(74,101,255,0.38)] sm:-right-4"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute right-8 top-1/2 hidden -translate-y-1/2 rotate-90 text-6xl font-black tracking-[0.12em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.42)] lg:block"
+          >
+            Contacts
           </div>
-          <div className="relative rounded-[2rem] border border-slate-200 bg-white/95 p-10 shadow-[0_40px_80px_rgba(15,23,42,0.08)]">
-            <div className="mb-8">
-              <span className="inline-flex items-center rounded-full bg-brand-500/10 px-3 py-1 text-sm font-semibold text-brand-700">Premium support</span>
-              <h2 className="mt-6 text-3xl font-black text-slate-950">Let&apos;s get your questions answered</h2>
-              <p className="mt-3 text-slate-600">Send a message and our admissions advisors will share the best learning options for your goals.</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-3xl bg-slate-50 p-5">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">Email</p>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-slate-950 transition hover:text-brand-600">{CONTACT_EMAIL}</a>
-              </div>
-              <div className="rounded-3xl bg-slate-50 p-5">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">WhatsApp</p>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-950 transition hover:text-[#20bd5a]">+23481 0294 4787</a>
-              </div>
-            </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-3xl bg-slate-50 p-5">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">Office hours</p>
-                <p className="font-semibold text-slate-950">Mon–Fri, 9am – 6pm WAT</p>
-              </div>
-              <div className="rounded-3xl bg-slate-50 p-5">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400 mb-2">Location</p>
-                <p className="font-semibold leading-6 text-slate-950">{OFFICE_ADDRESS}</p>
-              </div>
-            </div>
+          <div className="relative">
+            <div aria-hidden="true" className="mb-3 text-2xl font-bold leading-none text-white">✣</div>
+            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contacts</h1>
+          </div>
+          <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
+            <span>Home</span>
+            <span className="mx-2 text-slate-400">/</span>
+            <span className="font-semibold text-slate-900">Contacts</span>
           </div>
         </div>
       </section>
 
-      {/* Main content */}
-      <section className="pb-24 px-6 md:px-12">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-10">
+      <section className="mx-auto grid max-w-[1320px] gap-12 px-6 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:px-12">
+        <div className="pt-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            / get in touch /
+          </p>
+          <h2 className="mt-4 max-w-xl text-4xl font-medium leading-[1.12] tracking-tight text-slate-950 sm:text-[2.8rem]">
+            We are always ready to help you and answer your questions
+          </h2>
+          <p className="mt-5 max-w-xl text-sm leading-6 text-slate-600">
+            Our advisory team is ready to answer questions about courses, admissions, payments,
+            partnerships, and how you can start your tech career with confidence.
+          </p>
 
-          {/* Contact info sidebar */}
-          <div className="lg:col-span-2 space-y-5">
-            <div className="page-surface rounded-2xl p-7">
-              <h2 className="font-bold text-slate-950 text-base mb-6">Contact Information</h2>
-              <div className="space-y-5">
-                {contactInfo.map((item) => (
-                  <div key={item.label} className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#1a6ebf]/10 flex items-center justify-center text-lg flex-shrink-0">{item.icon}</div>
-                    <div>
-                      <p className="text-xs text-black/65 font-semibold uppercase tracking-wider mb-0.5">{item.label}</p>
-                      {item.href ? (
-                        <a
-                          href={item.href}
-                          target={item.label === "Address" ? "_blank" : undefined}
-                          rel={item.label === "Address" ? "noopener noreferrer" : undefined}
-                          className="break-words text-sm text-black transition-colors hover:text-[#5ba3e8]"
-                        >
-                          {item.value}
-                        </a>
-                      ) : (
-                        <p className="text-sm text-black">{item.value}</p>
-                      )}
-                    </div>
-                  </div>
+          <div className="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+            <section>
+              <h3 className="text-sm font-bold text-slate-900">Call Center</h3>
+              <div className="mt-2 space-y-1">
+                {CONTACT_PHONE_NUMBERS.map((phone) => (
+                  <a
+                    key={phone.href}
+                    href={phone.href}
+                    className="block text-xs leading-5 text-slate-600 transition hover:text-blue-700"
+                  >
+                    {phone.display}
+                  </a>
                 ))}
               </div>
-            </div>
+            </section>
 
-            {/* WhatsApp CTA */}
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 page-surface border border-slate-200/80 hover:border-slate-300 rounded-2xl p-5 transition-all group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-[#25D366]/15 flex items-center justify-center text-2xl flex-shrink-0">💬</div>
-              <div>
-                <p className="font-bold text-black text-sm group-hover:text-[#25D366] transition-colors">Chat on WhatsApp</p>
-                <p className="text-black/40 text-xs mt-0.5">Fastest response — usually within 1 hour</p>
-              </div>
-              <svg className="w-4 h-4 text-black/30 ml-auto group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-            </a>
+            <section>
+              <h3 className="text-sm font-bold text-slate-900">Our Location</h3>
+              <a
+                href={OFFICE_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block text-xs leading-5 text-slate-600 transition hover:text-blue-700"
+              >
+                {OFFICE_ADDRESS}
+              </a>
+            </section>
 
-            <section className="page-surface overflow-hidden rounded-3xl border border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
-              <div className="flex items-start justify-between gap-4 p-5">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Visit our office</p>
-                  <h2 className="mt-1 text-xl font-black text-slate-950">Ikeja Plaza</h2>
-                  <p className="mt-1 text-sm leading-5 text-slate-500">Suite 205, 2nd Floor · Ikeja, Lagos</p>
-                </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-600">
-                  <MapPin size={20} aria-hidden="true" />
-                </span>
+            <section>
+              <h3 className="text-sm font-bold text-slate-900">Email</h3>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="mt-2 inline-flex items-center gap-2 break-all text-xs leading-5 text-slate-600 transition hover:text-blue-700"
+              >
+                <Mail size={13} aria-hidden="true" />
+                {CONTACT_EMAIL}
+              </a>
+            </section>
+
+            <section>
+              <h3 className="text-sm font-bold text-slate-900">Social Network</h3>
+              <div className="mt-2 flex items-center gap-3">
+                {socialLinks.map(({ name, href, icon: Icon }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Terrabyte Academy on ${name} (opens in a new tab)`}
+                    className="text-slate-700 transition hover:-translate-y-0.5 hover:text-blue-700"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                  </a>
+                ))}
               </div>
-              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 sm:aspect-[16/10]">
-                <iframe
-                  title="Map showing Terrabyte Academy at Ikeja Plaza, Lagos"
-                  src={OFFICE_MAP_EMBED_URL}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="absolute inset-0 h-full w-full border-0"
-                  allowFullScreen
-                />
-              </div>
-              <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm leading-6 text-slate-600">{OFFICE_ADDRESS}</p>
-                <a
-                  href={OFFICE_DIRECTIONS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-                >
-                  Get directions
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </div>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-600 transition hover:text-emerald-700"
+              >
+                <Phone size={12} aria-hidden="true" />
+                WhatsApp: {CONTACT_PHONE_NUMBERS[0].display}
+              </a>
+              <p className="mt-1 text-xs leading-5 text-slate-500">Office hours: Mon–Fri, 9am–6pm WAT</p>
             </section>
           </div>
+        </div>
 
-          {/* Contact form */}
-          <div className="lg:col-span-3">
-            <div className="bg-[#071428] border border-white/[0.07] rounded-2xl p-8">
-              <h2 className="font-bold text-white text-base mb-6">Send Us a Message</h2>
+        <section className="rounded-[1.35rem] bg-[#f5f6f8] px-6 py-8 sm:px-10 sm:py-10">
+          <h2 className="text-xl font-medium tracking-tight text-slate-950">Get in Touch</h2>
+          <p className="mt-2 max-w-md text-xs leading-5 text-slate-600">
+            Define your learning goals and find out how our tech programs can accelerate your career.
+          </p>
 
-              {sent ? (
-                <div className="text-center py-12">
-                  <div className="text-5xl mb-4">✅</div>
-                  <h3 className="font-bold text-white text-xl mb-2">Message Sent!</h3>
-                  <p className="text-white/45 text-sm mb-6">Thank you for reaching out. Our team will get back to you within 24 hours.</p>
-                  <button onClick={() => setSent(false)} className="text-[#378add] text-sm hover:text-[#5ba3e8] transition-colors">Send another message</button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-semibold text-white/35 uppercase tracking-widest mb-2">Full Name *</label>
-                      <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Adaeze Okonkwo" required className={inputCls} />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-white/35 uppercase tracking-widest mb-2">Email Address *</label>
-                      <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" required className={inputCls} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-semibold text-white/35 uppercase tracking-widest mb-2">Phone Number</label>
-                      <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+234 800 000 0000" className={inputCls} />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-white/35 uppercase tracking-widest mb-2">Subject *</label>
-                      <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required className={inputCls + " cursor-pointer"}>
-                        <option value="" style={{ background: "#071428" }}>Select a subject</option>
-                        <option value="course" style={{ background: "#071428" }}>Course Enquiry</option>
-                        <option value="payment" style={{ background: "#071428" }}>Payment Support</option>
-                        <option value="partnership" style={{ background: "#071428" }}>Partnership / Sponsorship</option>
-                        <option value="technical" style={{ background: "#071428" }}>Technical Support</option>
-                        <option value="other" style={{ background: "#071428" }}>Other</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-white/35 uppercase tracking-widest mb-2">Message *</label>
-                    <textarea
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Tell us how we can help you..."
-                      required
-                      rows={5}
-                      className={inputCls + " resize-none"}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-[#1a6ebf] hover:bg-[#185fa5] disabled:opacity-50 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#1a6ebf]/20"
-                  >
-                    {loading ? (
-                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>Send Message →</>
-                    )}
-                  </button>
-
-                  <p className="text-center text-xs text-white/25">
-                    We typically respond within 24 hours on business days.
-                  </p>
-                </form>
-              )}
+          {sent ? (
+            <div className="py-16 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-xl text-emerald-700">✓</div>
+              <h3 className="mt-4 text-lg font-semibold text-slate-950">Message sent</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Thank you for reaching out. Our team will get back to you within 24 hours.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSent(false)}
+                className="mt-5 text-sm font-semibold text-blue-800 hover:underline"
+              >
+                Send another message
+              </button>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-5 space-y-1">
+              <label className="sr-only" htmlFor="contact-name">Full name</label>
+              <input
+                id="contact-name"
+                value={form.name}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                placeholder="Full name"
+                autoComplete="name"
+                required
+                className={fieldClassName}
+              />
+              <label className="sr-only" htmlFor="contact-email">Email</label>
+              <input
+                id="contact-email"
+                type="email"
+                value={form.email}
+                onChange={(event) => setForm({ ...form, email: event.target.value })}
+                placeholder="Email"
+                autoComplete="email"
+                required
+                className={fieldClassName}
+              />
+              <label className="sr-only" htmlFor="contact-phone">Phone number</label>
+              <input
+                id="contact-phone"
+                type="tel"
+                value={form.phone}
+                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                placeholder="Phone Number"
+                autoComplete="tel"
+                className={fieldClassName}
+              />
+              <label className="sr-only" htmlFor="contact-subject">Subject</label>
+              <select
+                id="contact-subject"
+                value={form.subject}
+                onChange={(event) => setForm({ ...form, subject: event.target.value })}
+                required
+                className={`${fieldClassName} cursor-pointer`}
+              >
+                <option value="">Subject</option>
+                <option value="course">Course Enquiry</option>
+                <option value="payment">Payment Support</option>
+                <option value="partnership">Partnership / Sponsorship</option>
+                <option value="technical">Technical Support</option>
+                <option value="other">Other</option>
+              </select>
+              <label className="sr-only" htmlFor="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                value={form.message}
+                onChange={(event) => setForm({ ...form, message: event.target.value })}
+                placeholder="Message"
+                required
+                rows={3}
+                className={`${fieldClassName} resize-y`}
+              />
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#101b43] px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
+              >
+                {loading ? "Sending..." : "Send a message"}
+                {!loading && <ArrowRight size={14} aria-hidden="true" />}
+              </button>
+            </form>
+          )}
+        </section>
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Find us</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">Visit our Ikeja office</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{OFFICE_ADDRESS}</p>
+          </div>
+          <a
+            href={OFFICE_DIRECTIONS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#101b43] px-5 py-3 text-xs font-semibold text-white transition hover:bg-blue-800"
+          >
+            Open directions <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="relative h-[300px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-[380px] lg:h-[430px]">
+          <iframe
+            title="Map showing Terrabyte Academy at Ikeja Plaza, Lagos"
+            src={OFFICE_MAP_EMBED_URL}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 h-full w-full border-0"
+            allowFullScreen
+          />
+          <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-slate-800 shadow-lg backdrop-blur">
+            <MapPin size={15} className="text-blue-700" aria-hidden="true" />
+            Ikeja Plaza, Lagos
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }
