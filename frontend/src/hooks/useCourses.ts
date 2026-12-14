@@ -3,7 +3,19 @@ import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import type { Course } from "@/types/course";
 
-type CourseListResponse = { items: Course[] };
+type CourseListResponse = {
+  items: Course[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+};
+
+export type CourseFilterOptions = {
+  categories: string[];
+  levels: string[];
+  modes: string[];
+};
 
 export function useCourses(filters?: Record<string, string>) {
   return useQuery({
@@ -20,6 +32,14 @@ export function usePopularCourses(limit = 6) {
   return useQuery({
     queryKey: ["popular-courses", limit],
     queryFn: async () => (await api.get<Course[]>("/courses/suggestions", { params: { limit } })).data,
+  });
+}
+
+export function useCourseFilters() {
+  return useQuery({
+    queryKey: ["course-filters"],
+    queryFn: async () => (await api.get<CourseFilterOptions>("/courses/filters")).data,
+    staleTime: 5 * 60 * 1000,
   });
 }
 

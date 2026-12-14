@@ -1,32 +1,58 @@
 "use client";
-interface Props { filters: Record<string, string>; onChange: (f: Record<string, string>) => void; }
-const categories = ["Geographic Information Systems","Data Analysis","Spatial Analysis","Surveying","Mapping","AutoCad","Networking"];
-const modes = [
-  { value: "online", label: "Online class" },
-  { value: "physical", label: "Physical class" },
-  { value: "private", label: "Private class" },
-];
-const levels = ["beginner","intermediate","advanced"];
+import { useCourseFilters } from "@/hooks/useCourses";
+import { courseModeLabel } from "@/types/course";
+
+interface Props {
+  filters: Record<string, string>;
+  onChange: (filters: Record<string, string>) => void;
+}
 
 export default function CourseFilter({ filters, onChange }: Props) {
+  const { data: options } = useCourseFilters();
   const set = (key: string, val: string) => {
     const next = { ...filters };
     next[key] === val ? delete next[key] : (next[key] = val);
     onChange(next);
   };
+
+  const sections = [
+    { title: "Category", key: "category", items: (options?.categories ?? []).map((value) => ({ value, label: value })) },
+    { title: "Mode", key: "mode", items: (options?.modes ?? []).map((value) => ({ value, label: courseModeLabel(value) })) },
+    { title: "Level", key: "level", items: (options?.levels ?? []).map((value) => ({ value, label: value })) },
+  ];
+
   return (
-    <div className="space-y-6">
-      {[{ title: "Category", key: "category", items: categories.map((item) => ({ value: item, label: item })) }, { title: "Mode", key: "mode", items: modes }, { title: "Level", key: "level", items: levels.map((item) => ({ value: item, label: item })) }].map(({ title, key, items }) => (
-        <div key={key}>
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">{title}</h3>
-          <div className="space-y-1">
-            {items.map((item) => (
-              <button key={item.value} onClick={() => set(key, item.value)} className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-all ${filters[key] === item.value ? "bg-brand-500/10 text-brand-700 font-semibold" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>{item.label}</button>
-            ))}
+    <div className="divide-y divide-slate-200">
+      {sections.map(({ title, key, items }) => (
+        <fieldset key={key} className="space-y-2 py-4 first:pt-0 last:pb-0">
+          <legend className="mb-2 text-xs font-bold text-slate-900">{title}</legend>
+          <div className="space-y-2">
+            {items.map((item) => {
+              const checked = filters[key] === item.value;
+              return (
+                <label key={item.value} className="flex cursor-pointer items-start gap-2 text-xs leading-4 text-slate-600 hover:text-slate-950">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => set(key, item.value)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
+                  />
+                  <span>{item.label}</span>
+                </label>
+              );
+            })}
           </div>
-        </div>
+        </fieldset>
       ))}
-      {Object.keys(filters).length > 0 && <button onClick={() => onChange({})} className="text-xs text-red-600 hover:text-red-700 transition-colors">✕ Clear filters</button>}
+      {Object.keys(filters).length > 0 && (
+        <button
+          type="button"
+          onClick={() => onChange({})}
+          className="mt-4 text-xs font-semibold text-blue-700 transition hover:text-blue-900 hover:underline"
+        >
+          Clear all filters
+        </button>
+      )}
     </div>
   );
 }
