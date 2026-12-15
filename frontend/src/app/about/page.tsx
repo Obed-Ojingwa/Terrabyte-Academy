@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PublicHeader from "@/components/ui/PublicHeader";
+import PublicFooter from "@/components/ui/PublicFooter";
 import TeamSection from "@/components/about/TeamSection";
 
 const storyImage =
@@ -138,6 +139,7 @@ export default function AboutPage() {
           </Link>
         </div>
       </section>
+      <PublicFooter />
     </main>
   );
 }

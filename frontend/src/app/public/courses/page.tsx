@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, Filter, Search } from "lucide-react";
@@ -8,9 +7,8 @@ import { useCourses, useCourseFilters } from "@/hooks/useCourses";
 import CourseCard from "@/components/courses/CourseCard";
 import CourseFilter from "@/components/courses/CourseFilter";
 import PublicHeader from "@/components/ui/PublicHeader";
+import PublicFooter from "@/components/ui/PublicFooter";
 import { courseModeLabel } from "@/types/course";
-import { CONTACT_EMAIL } from "@/lib/contact";
-import academyLogo from "../terrabyte_academy_logo.png";
 
 const pageSize = 6;
 
@@ -278,58 +276,7 @@ export default function CoursesPage() {
         </section>
       </main>
 
-      <footer className="bg-[#0d1729] px-5 py-8 text-white sm:px-8">
-        <div className="mx-auto max-w-[1320px]">
-          <div className="grid gap-8 border-b border-white/10 pb-7 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]">
-            <div>
-              <Link href="/" aria-label="Terrabyte Academy home" className="inline-flex rounded-md bg-white p-2">
-                <Image src={academyLogo} alt="Terrabyte Academy" className="h-10 w-auto object-contain" />
-              </Link>
-              <p className="mt-3 max-w-xs text-xs leading-5 text-blue-100/65">
-                Building Africa&apos;s next generation of tech professionals.
-              </p>
-            </div>
-            <div>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">Company</h2>
-              <div className="flex flex-col gap-2 text-xs text-blue-100/65">
-                <Link href="/about" className="hover:text-white">About us</Link>
-                <Link href="/contact" className="hover:text-white">Contact</Link>
-              </div>
-            </div>
-            <div>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">Courses</h2>
-              <div className="flex flex-col gap-2 text-xs text-blue-100/65">
-                {categories.slice(0, 3).map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => {
-                      updateFilters({ ...filters, category });
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="text-left hover:text-white"
-                  >
-                    {categoryChipLabel(category)}
-                  </button>
-                ))}
-                <Link href="/public/courses" className="hover:text-white">All courses</Link>
-              </div>
-            </div>
-            <div>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">Resources</h2>
-              <div className="flex flex-col gap-2 text-xs text-blue-100/65">
-                <Link href="/public/blog" className="hover:text-white">Blog & news</Link>
-                <Link href="/public/events" className="hover:text-white">Events</Link>
-                <Link href="/public/verify-certificate" className="hover:text-white">Verify certificate</Link>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white">Contact support</a>
-              </div>
-            </div>
-          </div>
-          <p className="pt-4 text-[10px] text-blue-100/45">
-            © {new Date().getFullYear()} Terrabyte Academy. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

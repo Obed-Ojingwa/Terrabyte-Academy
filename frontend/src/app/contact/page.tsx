@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import PublicHeader from "@/components/ui/PublicHeader";
+import PublicFooter from "@/components/ui/PublicFooter";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_NUMBERS,
@@ -277,6 +278,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <PublicFooter />
     </main>
   );
 }
