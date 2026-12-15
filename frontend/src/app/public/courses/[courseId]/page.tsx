@@ -72,7 +72,7 @@ export default function CourseDetailPage() {
               <p className="text-slate-600">Review the course details and apply. Applications are reviewed by an administrator.</p>
             </div>
           </div>
-          <Link href="/public/courses" className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm hover:bg-slate-50 transition-all">
+          <Link href="/public/courses" className="inline-flex self-center items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-all hover:bg-slate-50 sm:self-auto">
             Browse all courses
           </Link>
         </div>
@@ -133,10 +133,6 @@ export default function CourseDetailPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Course Fee</div>
-                  <div className="mt-2 text-2xl font-black text-slate-950">{freeCourse ? "Free" : formatCurrency(course.price)}</div>
-                </div>
                 <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
                   <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Duration</div>
                   <div className="mt-2 text-lg font-semibold text-slate-950">{course.duration_weeks ? `${course.duration_weeks} weeks` : "Flexible"}</div>
@@ -237,23 +233,23 @@ export default function CourseDetailPage() {
               </div>
             </section>
 
-            <aside className="space-y-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+            <aside className="mx-auto w-full max-w-md space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:mx-0">
               <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-                <div className="flex items-center justify-end gap-3">
+                <div className="flex justify-center">
                   <div className="rounded-full bg-brand-500 px-3 py-2 text-sm font-semibold text-white">{courseModeLabel(course.mode)}</div>
                 </div>
                 <div className="mt-6">
                   {!user || user.role.name !== "student" ? (
                     <Link
                       href="/auth/login"
-                      className="block w-full rounded-2xl bg-brand-500 py-4 text-center font-bold text-white transition-all hover:bg-brand-600"
+                      className="mx-auto block w-full rounded-2xl bg-brand-500 py-4 text-center font-bold text-white transition-all hover:bg-brand-600"
                     >
                       Apply
                     </Link>
                   ) : alreadyApplied ? (
                     <Link
                       href="/dashboard/student"
-                      className="block w-full rounded-2xl border border-brand-200 bg-brand-50 py-4 text-center font-bold text-brand-700 transition-all hover:bg-brand-100"
+                      className="mx-auto block w-full rounded-2xl border border-brand-200 bg-brand-50 py-4 text-center font-bold text-brand-700 transition-all hover:bg-brand-100"
                     >
                       {existingApplication?.status === "application_pending"
                         ? "Application awaiting approval"
@@ -266,7 +262,7 @@ export default function CourseDetailPage() {
                       type="button"
                       onClick={() => enrollMutation.mutate()}
                       disabled={enrollMutation.isPending}
-                      className="w-full rounded-2xl bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white font-bold py-4 transition-all"
+                      className="mx-auto block w-full rounded-2xl bg-brand-500 py-4 font-bold text-white transition-all hover:bg-brand-600 disabled:opacity-50"
                     >
                       {enrollMutation.isPending
                         ? "Applying..."
@@ -285,6 +281,7 @@ export default function CourseDetailPage() {
                   <p><strong className="text-slate-900">Category:</strong> {course.category || "None"}</p>
                   <p><strong className="text-slate-900">Level:</strong> {course.level || "Beginner"}</p>
                   <p><strong className="text-slate-900">Course mode:</strong> {courseModeLabel(course.mode)}</p>
+                  <p><strong className="text-slate-900">Course fee:</strong> {freeCourse ? "Free" : formatCurrency(course.price)}</p>
                 </div>
               </div>
             </aside>

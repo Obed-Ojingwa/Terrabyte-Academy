@@ -73,12 +73,9 @@ export default function CourseCard({ course, variant = "default" }: { course: Co
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-3.5 py-3 sm:px-4">
-          <span className="text-sm font-bold text-slate-950">
-            {course.price === 0 ? "Free" : formatCurrency(course.price)}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-[10px] font-semibold text-slate-800 transition group-hover:border-blue-700 group-hover:bg-blue-700 group-hover:text-white">
-            View course <ArrowRight size={12} aria-hidden="true" />
+        <div className="flex justify-center border-t border-slate-200 px-3.5 py-3 sm:px-4">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-[10px] font-semibold text-slate-800 transition group-hover:border-blue-700 group-hover:bg-blue-700 group-hover:text-white">
+            View details <ArrowRight size={12} aria-hidden="true" />
           </span>
         </div>
       </Link>
