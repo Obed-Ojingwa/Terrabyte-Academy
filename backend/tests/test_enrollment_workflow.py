@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 from app.api.v1 import enrollments
 from app.api.v1.admin import get_student_progress
@@ -51,6 +51,7 @@ def test_only_students_can_enroll():
         asyncio.run(
             enrollments.create_enrollment(
                 EnrollmentCreate(course_id=uuid4()),
+                BackgroundTasks(),
                 SimpleNamespace(id=uuid4(), role=SimpleNamespace(name="tutor")),
                 db,
             )
@@ -73,6 +74,7 @@ def test_enrollment_rejects_unpublished_courses(course, status_code, message):
         asyncio.run(
             enrollments.create_enrollment(
                 EnrollmentCreate(course_id=course.id),
+                BackgroundTasks(),
                 SimpleNamespace(id=uuid4(), role=SimpleNamespace(name="student")),
                 db,
             )
@@ -96,10 +98,12 @@ def test_paid_course_application_waits_for_admin_review(monkeypatch):
 
     monkeypatch.setattr(enrollments, "_attach_course_context", attach_context)
     monkeypatch.setattr(enrollments.NotificationService, "notify_admins", notify_admins)
+    background_tasks = BackgroundTasks()
     result = asyncio.run(
         enrollments.create_enrollment(
             EnrollmentCreate(course_id=course.id, mode="online"),
-            SimpleNamespace(id=student_id, first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
+            background_tasks,
+            SimpleNamespace(id=student_id, email="test@example.com", first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
             db,
         )
     )
@@ -108,6 +112,13 @@ def test_paid_course_application_waits_for_admin_review(monkeypatch):
     assert result.student_id == student_id
     assert result.course_id == course.id
     assert db.committed
+    assert len(background_tasks.tasks) == 1
+    assert background_tasks.tasks[0].args == (
+        "test@example.com",
+        "Test",
+        "GIS Fundamentals",
+        "online",
+    )
 
 
 def test_free_course_application_waits_for_admin_review(monkeypatch):
@@ -127,7 +138,8 @@ def test_free_course_application_waits_for_admin_review(monkeypatch):
     result = asyncio.run(
         enrollments.create_enrollment(
             EnrollmentCreate(course_id=course.id, mode="online"),
-            SimpleNamespace(id=student_id, first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
+            BackgroundTasks(),
+            SimpleNamespace(id=student_id, email="test@example.com", first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
             db,
         )
     )
@@ -222,7 +234,8 @@ def test_rejected_application_can_be_resubmitted(monkeypatch):
     result = asyncio.run(
         enrollments.create_enrollment(
             EnrollmentCreate(course_id=course.id, mode="online"),
-            SimpleNamespace(id=student_id, first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
+            BackgroundTasks(),
+            SimpleNamespace(id=student_id, email="test@example.com", first_name="Test", last_name="Student", role=SimpleNamespace(name="student")),
             db,
         )
     )

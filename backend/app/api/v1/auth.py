@@ -1,13 +1,14 @@
 import logging
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.config import settings
 from app.schemas.auth import GoogleOAuthRequest, LoginRequest, RegisterRequest, TokenResponse, RefreshRequest
 from app.services.auth_service import AuthService
+from app.services.email_service import send_registration_confirmation_email
 from app.api.deps import security
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -110,14 +111,35 @@ async def verify_supabase_google_access_token(
 
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
-async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db)):
-    return await AuthService(db).register(payload)
+async def register(
+    payload: RegisterRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    session = await AuthService(db).register(payload)
+    background_tasks.add_task(
+        send_registration_confirmation_email,
+        session.user.email,
+        session.user.first_name,
+    )
+    return session
 
 
 @router.post("/google", response_model=TokenResponse)
-async def google_login(payload: GoogleOAuthRequest, db: AsyncSession = Depends(get_db)):
+async def google_login(
+    payload: GoogleOAuthRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
     identity = await verify_supabase_google_access_token(payload.access_token)
-    return await AuthService(db).login_with_google_identity(**identity)
+    session, created = await AuthService(db).login_with_google_identity(**identity)
+    if created:
+        background_tasks.add_task(
+            send_registration_confirmation_email,
+            session.user.email,
+            session.user.first_name,
+        )
+    return session
 
 
 @router.post("/login", response_model=TokenResponse)

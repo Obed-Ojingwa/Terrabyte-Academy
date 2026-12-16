@@ -55,12 +55,13 @@ class AuthService:
         first_name: str,
         last_name: str,
         avatar_url: str | None,
-    ) -> TokenResponse:
+    ) -> tuple[TokenResponse, bool]:
         normalized_email = email.strip().lower()
         result = await self.db.execute(
             select(User).where(func.lower(User.email) == normalized_email)
         )
         user = result.scalar_one_or_none()
+        created = False
 
         if user is None:
             role_result = await self.db.execute(select(Role).where(Role.name == "student"))
@@ -80,6 +81,7 @@ class AuthService:
             self.db.add(user)
             try:
                 await self.db.commit()
+                created = True
             except IntegrityError:
                 await self.db.rollback()
                 result = await self.db.execute(
@@ -103,7 +105,7 @@ class AuthService:
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
         await self.db.refresh(user, ["role"])
-        return self._build_tokens(user)
+        return self._build_tokens(user), created
 
     def _build_tokens(self, user: User) -> TokenResponse:
         access_token_id = str(uuid.uuid4())

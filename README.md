@@ -39,6 +39,18 @@ npm run dev
 
 The Google button uses Supabase PKCE, then exchanges the verified Google identity for the app's existing JWT session. New Google users are created as students; an existing account's role is preserved. The student role must already be seeded. Never put the Google client secret or Supabase service-role key in frontend variables; only the anon/publishable key belongs there.
 
+### Registration and course application emails
+The backend sends an account-created email after email/password registration or a first-time Google sign-in, and an application-received email after a course application succeeds. Email delivery runs after the API response is ready, so SMTP outages do not block signup or enrollment. These messages are receipts, not an email-verification gate; learners can sign in without waiting for an email. Google sign-in continues to rely on Supabase's verified identity.
+
+Configure these variables on the Render **web service** (or in `backend/.env` for local development):
+- `SMTP_HOST` (for example, `smtp.gmail.com`)
+- `SMTP_PORT` (`587` for STARTTLS, or `465` for implicit TLS)
+- `SMTP_USER` and `SMTP_PASSWORD` (use a provider-approved SMTP credential; Gmail requires an App Password)
+- `FROM_EMAIL` (an address permitted by your SMTP provider, usually the authenticated sender)
+- `FRONTEND_BASE_URL` (the public frontend origin used for email links)
+
+For local setup, copy the placeholders from `backend/.env.example` and fill them in. Render's environment variables are declared in `render.yaml`; add the secret values in the Render dashboard and redeploy. Without valid SMTP credentials, the app still completes registration and applications, but emails are logged as undelivered.
+
 ### 3. Celery (background jobs)
 ```bash
 cd backend

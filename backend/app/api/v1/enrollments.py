@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
@@ -17,6 +17,7 @@ from app.schemas.lms import (
     EnrollmentUpdate,
     LessonProgressResponse,
 )
+from app.services.email_service import send_course_application_confirmation_email
 from app.services.notification_service import NotificationService
 
 router = APIRouter(prefix="/enrollments", tags=["Enrollments"])
@@ -122,7 +123,12 @@ async def list_pending_applications(current_user=Depends(require_admin), db: Asy
 
 
 @router.post("/", response_model=EnrollmentResponse, status_code=201)
-async def create_enrollment(payload: EnrollmentCreate, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def create_enrollment(
+    payload: EnrollmentCreate,
+    background_tasks: BackgroundTasks,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     if current_user.role.name != "student":
         raise HTTPException(status_code=403, detail="Only students can enroll in courses")
 
@@ -169,7 +175,15 @@ async def create_enrollment(payload: EnrollmentCreate, current_user=Depends(get_
         link="/dashboard/admin/applications",
         notification_type="enrollment_application",
     )
-    return await _attach_course_context(enrollment, current_user, db)
+    response = await _attach_course_context(enrollment, current_user, db)
+    background_tasks.add_task(
+        send_course_application_confirmation_email,
+        current_user.email,
+        current_user.first_name,
+        course.title,
+        payload.mode,
+    )
+    return response
 
 
 @router.post("/{enrollment_id}/review", response_model=EnrollmentReviewResponse)
