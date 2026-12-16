@@ -1,11 +1,13 @@
 "use client";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import BrandLogo from "@/components/ui/BrandLogo";
+
+import Image from "next/image";
 import Link from "next/link";
-import { useRegister } from "@/hooks/useAuth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { useRegister } from "@/hooks/useAuth";
+import academyLogo from "@/app/public/terrabyte_academy_logo.png";
 
 const schema = z.object({
   first_name: z.string().trim().min(1, "Required").max(100),
@@ -20,45 +22,275 @@ const schema = z.object({
   message: "Passwords don't match",
   path: ["confirm_password"],
 });
+
 type FormData = z.infer<typeof schema>;
-const inputCls = "w-full bg-white border border-slate-200 focus:border-brand-500 text-slate-950 placeholder:text-slate-400 rounded-xl px-4 py-3 text-sm outline-none transition-all focus:ring-1 focus:ring-brand-500/40";
+
+const inputClassName =
+  "h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 export default function RegisterPage() {
-  const { mutate: reg, isPending } = useRegister();
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
+  const { mutate: registerAccount, isPending } = useRegister();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>({ resolver: zodResolver(schema) });
+
   return (
-    <div className="min-h-screen page-light flex items-center justify-center px-6 py-16 text-slate-950">
-      <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(#378add 1px,transparent 1px),linear-gradient(90deg,#378add 1px,transparent 1px)", backgroundSize: "60px 60px" }} />
-      <div className="relative w-full max-w-lg">
-        <div className="text-center mb-8">
-          <BrandLogo className="mb-8" />
-          <h1 className="text-3xl font-black text-black tracking-tight">Create your account</h1>
-          <p className="text-black/60 text-sm mt-2">Join 2,400+ students already learning</p>
-        </div>
-        <div className="page-surface rounded-3xl p-8">
-          <GoogleAuthButton />
-          <div className="relative my-6"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div><div className="relative flex justify-center"><span className="bg-white px-3 text-xs font-semibold uppercase tracking-widest text-slate-400">or create account with email</span></div></div>
-          <form onSubmit={handleSubmit((d) => reg(d))} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">First Name</label><input {...register("first_name")} placeholder="Adaeze" className={inputCls} />{errors.first_name && <p className="text-red-600 text-xs mt-1">⚠ {errors.first_name.message}</p>}</div>
-              <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Last Name</label><input {...register("last_name")} placeholder="Okonkwo" className={inputCls} />{errors.last_name && <p className="text-red-600 text-xs mt-1">⚠ {errors.last_name.message}</p>}</div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f8faff] px-4 py-8 font-sans text-slate-950 sm:py-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(55,138,221,0.12) 1px,transparent 1px),linear-gradient(90deg,rgba(55,138,221,0.12) 1px,transparent 1px)",
+          backgroundSize: "68px 68px",
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-[392px]">
+        <header className="mb-6 text-center">
+          <Link href="/" aria-label="Terrabyte Academy home" className="inline-flex">
+            <Image
+              src={academyLogo}
+              alt="Terrabyte Academy"
+              width={220}
+              height={64}
+              priority
+              className="mx-auto h-7 w-auto object-contain"
+            />
+          </Link>
+          <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
+            Create your account
+          </h1>
+          <p className="mt-1 font-serif text-xs text-slate-500">
+            Join 2,400+ students already learning
+          </p>
+        </header>
+
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_18px_48px_rgba(15,23,42,0.08)] sm:p-6">
+          <GoogleAuthButton compact />
+
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-slate-200" />
             </div>
-            <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Email</label><input {...register("email")} type="email" placeholder="you@example.com" className={inputCls} />{errors.email && <p className="text-red-600 text-xs mt-1">⚠ {errors.email.message}</p>}</div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Phone number</label><input {...register("phone")} type="tel" autoComplete="tel" placeholder="+234 800 000 0000" className={inputCls} />{errors.phone && <p className="text-red-600 text-xs mt-1">⚠ {errors.phone.message}</p>}</div>
-              <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Country</label><input {...register("country")} autoComplete="country-name" placeholder="Nigeria" className={inputCls} />{errors.country && <p className="text-red-600 text-xs mt-1">⚠ {errors.country.message}</p>}</div>
+            <div className="relative flex justify-center">
+              <span className="bg-white px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Or create account with email
+              </span>
             </div>
-            <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">City / State / Region</label><input {...register("location")} autoComplete="address-level2" placeholder="Lagos, Lagos State" className={inputCls} />{errors.location && <p className="text-red-600 text-xs mt-1">⚠ {errors.location.message}</p>}</div>
-            <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Password</label><input {...register("password")} type="password" placeholder="Min. 8 characters" className={inputCls} />{errors.password && <p className="text-red-600 text-xs mt-1">⚠ {errors.password.message}</p>}</div>
-            <div><label className="block text-xs font-semibold text-black/60 uppercase tracking-widest mb-2">Confirm Password</label><input {...register("confirm_password")} type="password" placeholder="Repeat password" className={inputCls} />{errors.confirm_password && <p className="text-red-600 text-xs mt-1">⚠ {errors.confirm_password.message}</p>}</div>
-            <button type="submit" disabled={isPending} className="w-full bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-black font-bold py-3.5 rounded-xl transition-all flex items-center justify-center mt-2 shadow-lg shadow-brand-900/40">
-              {isPending ? <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : "Create Account"}
+          </div>
+
+          <form
+            onSubmit={handleSubmit((data) => registerAccount(data))}
+            className="space-y-2.5"
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="first_name"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+                >
+                  First name
+                </label>
+                <input
+                  {...register("first_name")}
+                  id="first_name"
+                  autoComplete="given-name"
+                  placeholder="Adaeze"
+                  className={inputClassName}
+                />
+                {errors.first_name && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {errors.first_name.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label
+                  htmlFor="last_name"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+                >
+                  Last name
+                </label>
+                <input
+                  {...register("last_name")}
+                  id="last_name"
+                  autoComplete="family-name"
+                  placeholder="Okonkwo"
+                  className={inputClassName}
+                />
+                {errors.last_name && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {errors.last_name.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+              >
+                Email
+              </label>
+              <input
+                {...register("email")}
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className={inputClassName}
+              />
+              {errors.email && (
+                <p className="mt-1 text-xs text-red-600" role="alert">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="phone"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+                >
+                  Phone number
+                </label>
+                <input
+                  {...register("phone")}
+                  id="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+234 800 000 0000"
+                  className={inputClassName}
+                />
+                {errors.phone && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {errors.phone.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label
+                  htmlFor="country"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+                >
+                  Country
+                </label>
+                <input
+                  {...register("country")}
+                  id="country"
+                  autoComplete="country-name"
+                  placeholder="Nigeria"
+                  className={inputClassName}
+                />
+                {errors.country && (
+                  <p className="mt-1 text-xs text-red-600" role="alert">
+                    {errors.country.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="location"
+                className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+              >
+                City / State / Region
+              </label>
+              <input
+                {...register("location")}
+                id="location"
+                autoComplete="address-level2"
+                placeholder="Lagos, Lagos State"
+                className={inputClassName}
+              />
+              {errors.location && (
+                <p className="mt-1 text-xs text-red-600" role="alert">
+                  {errors.location.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+              >
+                Password
+              </label>
+              <input
+                {...register("password")}
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="Min. 8 characters"
+                className={inputClassName}
+              />
+              {errors.password && (
+                <p className="mt-1 text-xs text-red-600" role="alert">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="confirm_password"
+                className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600"
+              >
+                Confirm password
+              </label>
+              <input
+                {...register("confirm_password")}
+                id="confirm_password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="Repeat password"
+                className={inputClassName}
+              />
+              {errors.confirm_password && (
+                <p className="mt-1 text-xs text-red-600" role="alert">
+                  {errors.confirm_password.message}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={isPending}
+              className="mt-1 flex h-10 w-full items-center justify-center rounded-lg bg-[#2f5fe8] text-sm font-semibold text-white shadow-[0_7px_14px_rgba(47,95,232,0.2)] transition hover:bg-[#244fd0] disabled:cursor-wait disabled:opacity-60"
+            >
+              {isPending ? (
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
-          <p className="text-center text-xs text-black/80 mt-6">By registering you agree to our <Link href="#" className="text-brand-600 hover:underline">Terms of Service</Link></p>
-        </div>
-        <p className="text-center text-sm text-black/80 mt-8">Already have an account? <Link href="/auth/login" className="text-brand-600 font-semibold hover:text-brand-700 transition-colors">Sign in</Link></p>
+
+          <p className="mt-5 text-center text-[10px] text-slate-500">
+            By registering you agree to our{" "}
+            <Link href="#" className="font-medium text-blue-700 hover:underline">
+              Terms of Service
+            </Link>
+          </p>
+        </section>
+
+        <p className="mt-6 text-center text-xs text-slate-600">
+          Already have an account?{" "}
+          <Link
+            href="/auth/login"
+            className="font-semibold text-blue-700 transition hover:text-blue-800"
+          >
+            Sign in
+          </Link>
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

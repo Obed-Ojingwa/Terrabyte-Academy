@@ -5,7 +5,7 @@ import { FcGoogle } from "react-icons/fc";
 import { toast } from "react-hot-toast";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 
-export default function GoogleAuthButton() {
+export default function GoogleAuthButton({ compact = false }: { compact?: boolean }) {
   const [isStarting, setIsStarting] = useState(false);
 
   const startGoogleAuth = async () => {
@@ -36,7 +36,9 @@ export default function GoogleAuthButton() {
         type="button"
         onClick={startGoogleAuth}
         disabled={isStarting}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
+        className={`flex w-full items-center justify-center gap-3 border border-slate-200 bg-white px-4 font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60 ${
+          compact ? "rounded-lg py-2.5 text-[13px]" : "rounded-xl py-3.5 text-sm"
+        }`}
       >
         <FcGoogle size={20} />
         {isStarting ? "Connecting to Google..." : "Continue with Google"}
