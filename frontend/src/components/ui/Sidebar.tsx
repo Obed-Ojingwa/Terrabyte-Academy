@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
-import BrandLogo from "@/components/ui/BrandLogo";
+import whiteLogo from "@/app/public/logo_white.png";
 import { LayoutDashboard, BookOpen, FileText, Trophy, Award, Users, CreditCard, Settings, LogOut, BarChart2, BarChart3, CheckSquare, Newspaper, Calendar, User, Menu, X, ClipboardCheck } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; href: string };
@@ -56,6 +57,21 @@ const navMap: Record<string, NavItem[]> = {
   ],
 };
 
+function DashboardLogo() {
+  return (
+    <Link href="/" aria-label="Terrabyte Academy home" className="inline-flex items-center">
+      <Image
+        src={whiteLogo}
+        alt="Terrabyte Academy"
+        width={180}
+        height={43}
+        priority
+        className="h-9 w-auto object-contain"
+      />
+    </Link>
+  );
+}
+
 export default function Sidebar() {
   const { user, logout } = useAuthStore();
   const pathname = usePathname();
@@ -84,7 +100,7 @@ export default function Sidebar() {
       <div className={`fixed inset-0 z-50 bg-slate-950/45 transition-opacity duration-300 md:hidden ${menuOpen ? "visible opacity-100" : "invisible opacity-0"}`} onClick={() => setMenuOpen(false)} aria-hidden="true">
         <aside className={`h-full w-[min(17rem,86vw)] bg-[#101b36] shadow-2xl transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "-translate-x-full"}`} onClick={(event) => event.stopPropagation()}>
           <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5">
-            <BrandLogo />
+            <DashboardLogo />
             <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl p-2 text-white/70 hover:bg-white/[0.08] hover:text-white" aria-label="Close dashboard menu"><X size={20} /></button>
           </div>
           <SidebarContent navItems={navItems} pathname={pathname} role={role} user={user} onLogout={handleLogout} />
@@ -92,7 +108,7 @@ export default function Sidebar() {
       </div>
       <aside className="hidden h-full w-56 shrink-0 flex-col border-r border-white/[0.06] bg-[#101b36] md:flex">
       <div className="border-b border-white/[0.08] px-5 py-5">
-        <BrandLogo />
+        <DashboardLogo />
       </div>
         <SidebarContent navItems={navItems} pathname={pathname} role={role} user={user} onLogout={handleLogout} />
     </aside>
