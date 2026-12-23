@@ -34,6 +34,7 @@ import {
 } from "@/lib/contact";
 import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
+import footerLogo from "./public/logo_white.png";
 import api from "@/lib/api";
 import { HOMEPAGE_COLLAGE_QUERY_KEY, fetchHomepageCollage, resolveCollageImages } from "@/lib/homepageCollage";
 
@@ -645,8 +646,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 border-b border-white/10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_.8fr_1fr]">
             <div>
-              <Link href="/" className="inline-flex rounded-md bg-white p-2">
-                <Image src={academyLogo} alt="Terrabyte Academy" className="h-12 w-auto object-contain" />
+              <Link href="/" className="inline-flex">
+                <Image src={footerLogo} alt="Terrabyte Academy" className="h-12 w-auto object-contain" />
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-6 text-blue-100/60">
                 Practical, career-focused learning for people ready to build what comes next.

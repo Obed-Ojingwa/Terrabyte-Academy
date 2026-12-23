@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { MapPin, Phone } from "lucide-react";
-import academyLogo from "@/app/public/terrabyte_academy_logo.png";
+import footerLogo from "@/app/public/logo_white.png";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_NUMBERS,
@@ -23,8 +23,8 @@ export default function PublicFooter() {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_.8fr_1fr]">
           <div>
-            <Link href="/" aria-label="Terrabyte Academy home" className="inline-flex rounded-md bg-white p-2">
-              <Image src={academyLogo} alt="Terrabyte Academy" className="h-10 w-auto object-contain" />
+            <Link href="/" aria-label="Terrabyte Academy home" className="inline-flex">
+              <Image src={footerLogo} alt="Terrabyte Academy" className="h-10 w-auto object-contain" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-blue-100/60">
               Practical, career-focused learning for people ready to build what comes next.
