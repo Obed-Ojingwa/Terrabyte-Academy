@@ -380,20 +380,16 @@ export default function HomePage() {
               description="Build practical, career-ready skills with flexible courses, experienced instructors, and a community that helps you move forward."
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              {features.map(({ title, description, icon: Icon }, index) => (
+              {features.map(({ title, description, icon: Icon }) => (
                 <div
                   key={title}
-                  className={`group rounded-2xl border p-5 transition duration-300 hover:-translate-y-1 ${
-                    index === 1
-                      ? "border-blue-700 bg-blue-700 text-white shadow-lg shadow-blue-900/15"
-                      : "border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50/50"
-                  }`}
+                  className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-blue-700 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-900/15"
                 >
-                  <span className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${index === 1 ? "bg-white/15 text-white" : "bg-blue-50 text-blue-700"}`}>
+                  <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition duration-300 group-hover:bg-white/15 group-hover:text-white">
                     <Icon size={19} />
                   </span>
-                  <h3 className={`font-bold ${index === 1 ? "text-white" : "text-[#102044]"}`}>{title}</h3>
-                  <p className={`mt-2 text-sm leading-6 ${index === 1 ? "text-blue-100" : "text-slate-500"}`}>{description}</p>
+                  <h3 className="font-bold text-[#102044] transition duration-300 group-hover:text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-500 transition duration-300 group-hover:text-blue-100">{description}</p>
                 </div>
               ))}
             </div>
