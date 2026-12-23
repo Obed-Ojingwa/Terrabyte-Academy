@@ -1,3 +1,6 @@
+import json
+from urllib.parse import urlparse
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +14,7 @@ from app.schemas.settings import (
     CertificateTemplateCreate,
     CertificateTemplateResponse,
     CertificateTemplateUpdate,
+    HomepageCollageSettings,
     PlatformSettingCreateUpdate,
     PlatformSettingResponse,
 )
@@ -19,6 +23,8 @@ from sqlalchemy.orm import joinedload
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
 HOMEPAGE_HERO_SETTING_KEY = "homepage_hero_image_url"
+HOMEPAGE_COLLAGE_SETTING_KEY = "homepage_why_us_collage"
+MAX_COLLAGE_URL_LENGTH = 1000
 
 
 @router.get("/settings/homepage-hero-image")
@@ -89,6 +95,105 @@ async def delete_homepage_hero_image(
         )
         await db.commit()
     return {"url": None}
+
+
+def _parse_collage_setting(raw: str | None) -> HomepageCollageSettings:
+    if not raw:
+        return HomepageCollageSettings()
+    try:
+        return HomepageCollageSettings.model_validate(json.loads(raw))
+    except (ValueError, TypeError):
+        return HomepageCollageSettings()
+
+
+def _clean_collage_url(url: str | None) -> str | None:
+    if url is None:
+        return None
+    url = url.strip()
+    if not url:
+        return None
+    if len(url) > MAX_COLLAGE_URL_LENGTH:
+        raise HTTPException(status_code=422, detail="Image URL is too long")
+    # URLs are rendered inside CSS url("..."), so reject characters that could break out of it.
+    if any(ch in url for ch in ('"', "'", "\\", "(", ")", "<", ">")) or any(ord(ch) < 32 for ch in url):
+        raise HTTPException(status_code=422, detail="Image URL contains invalid characters")
+    scheme = urlparse(url).scheme.lower()
+    if scheme and scheme not in {"http", "https"}:
+        raise HTTPException(status_code=422, detail="Image URL must use http or https")
+    return url
+
+
+@router.get("/settings/homepage-collage", response_model=HomepageCollageSettings)
+async def get_homepage_collage(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_COLLAGE_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    return _parse_collage_setting(setting.value if setting else None)
+
+
+@router.put("/settings/homepage-collage", response_model=HomepageCollageSettings)
+async def update_homepage_collage(
+    payload: HomepageCollageSettings,
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    cleaned = HomepageCollageSettings(
+        images=[_clean_collage_url(url) for url in payload.images],
+        show_logo=payload.show_logo,
+    )
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_COLLAGE_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    value = cleaned.model_dump_json()
+    if not setting:
+        setting = PlatformSetting(
+            key=HOMEPAGE_COLLAGE_SETTING_KEY,
+            value=value,
+            description="Homepage 'Why Terrabyte Academy' collage images",
+            updated_by=current_user.id,
+        )
+        db.add(setting)
+    else:
+        setting.value = value
+        setting.updated_by = current_user.id
+
+    await _record_activity(
+        db,
+        str(current_user.id),
+        "update_homepage_collage",
+        resource_type="platform_setting",
+        resource_id=HOMEPAGE_COLLAGE_SETTING_KEY,
+        description="Updated the homepage collage images",
+    )
+    await db.commit()
+    return cleaned
+
+
+@router.delete("/settings/homepage-collage", response_model=HomepageCollageSettings)
+async def reset_homepage_collage(
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    defaults = HomepageCollageSettings()
+    result = await db.execute(
+        select(PlatformSetting).where(PlatformSetting.key == HOMEPAGE_COLLAGE_SETTING_KEY)
+    )
+    setting = result.scalar_one_or_none()
+    if setting:
+        setting.value = defaults.model_dump_json()
+        setting.updated_by = current_user.id
+        await _record_activity(
+            db,
+            str(current_user.id),
+            "reset_homepage_collage",
+            resource_type="platform_setting",
+            resource_id=HOMEPAGE_COLLAGE_SETTING_KEY,
+            description="Reset the homepage collage to its default images",
+        )
+        await db.commit()
+    return defaults
 
 
 async def _record_activity(

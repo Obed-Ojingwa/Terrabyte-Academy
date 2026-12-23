@@ -5,6 +5,7 @@ import axios from "axios";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
+import HomepageCollageManager from "@/components/site/HomepageCollageManager";
 import ContentImageField from "@/components/uploads/ContentImageField";
 import ContentImageGalleryField from "@/components/uploads/ContentImageGalleryField";
 import BlogContentEditor from "@/components/blog/BlogContentEditor";
@@ -229,7 +230,12 @@ export default function AdminContentPage() {
         ))}
       </div>
 
-      {tab === "appearance" && <HomepageHeroManager />}
+      {tab === "appearance" && (
+        <div className="space-y-6">
+          <HomepageHeroManager />
+          <HomepageCollageManager />
+        </div>
+      )}
 
       {tab === "blog" && (
         <div className="space-y-4 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">

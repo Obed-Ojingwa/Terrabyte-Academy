@@ -26,6 +26,17 @@ class PlatformSettingCreateUpdate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class HomepageCollageSettings(BaseModel):
+    """Images and logo toggle for the homepage "Why Terrabyte Academy" collage.
+
+    ``images`` has exactly three slots: [large top image, bottom-left, bottom-right].
+    A ``None`` slot means the frontend should use its built-in default image.
+    """
+
+    images: list[Optional[str]] = Field(default_factory=lambda: [None, None, None], min_length=3, max_length=3)
+    show_logo: bool = True
+
+
 class CertificateTemplateResponse(BaseModel):
     id: UUID
     name: str

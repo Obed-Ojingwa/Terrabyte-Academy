@@ -35,15 +35,10 @@ import {
 import { courseModeLabel, type Course } from "@/types/course";
 import academyLogo from "./public/terrabyte_academy_logo.png";
 import api from "@/lib/api";
+import { HOMEPAGE_COLLAGE_QUERY_KEY, fetchHomepageCollage, resolveCollageImages } from "@/lib/homepageCollage";
 
 const defaultHeroImage =
   "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1800&q=85&auto=format&fit=crop";
-
-const imageCollage = [
-  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=85&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=85&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=700&q=85&auto=format&fit=crop",
-];
 
 const socialLinks = [
   {
@@ -292,6 +287,12 @@ export default function HomePage() {
     queryFn: async () => (await api.get<{ url: string | null }>("/admin/settings/homepage-hero-image")).data,
   });
   const heroImage = heroImageData?.url || defaultHeroImage;
+  const { data: collageData } = useQuery({
+    queryKey: HOMEPAGE_COLLAGE_QUERY_KEY,
+    queryFn: fetchHomepageCollage,
+  });
+  const imageCollage = resolveCollageImages(collageData);
+  const showCollageLogo = collageData?.show_logo ?? true;
   const {
     data: courseData,
     isLoading: coursesLoading,
@@ -401,12 +402,14 @@ export default function HomePage() {
             <div className="h-64 overflow-hidden rounded-[1.8rem] shadow-[0_25px_70px_rgba(16,32,68,.2)] sm:h-80">
               <div className="h-full w-full bg-cover bg-center transition duration-700 hover:scale-105" style={{ backgroundImage: `url("${imageCollage[0]}")` }} />
             </div>
+            {showCollageLogo && (
             <div className="absolute -bottom-9 left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-white shadow-xl sm:h-20 sm:w-20">
               <Image src={academyLogo} alt="Terrabyte Academy" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
             </div>
+            )}
             <div className="mt-3 grid grid-cols-2 gap-3">
-              {imageCollage.slice(1).map((image) => (
-                <div key={image} className="h-32 overflow-hidden rounded-2xl shadow-md sm:h-40">
+              {imageCollage.slice(1).map((image, index) => (
+                <div key={`${index}-${image}`} className="h-32 overflow-hidden rounded-2xl shadow-md sm:h-40">
                   <div className="h-full w-full bg-cover bg-center transition duration-700 hover:scale-105" style={{ backgroundImage: `url("${image}")` }} />
                 </div>
               ))}
