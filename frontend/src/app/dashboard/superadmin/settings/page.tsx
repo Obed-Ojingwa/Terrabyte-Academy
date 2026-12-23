@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 import HomepageCollageManager from "@/components/site/HomepageCollageManager";
+import PageHeroImagesManager from "@/components/site/PageHeroImagesManager";
 
 interface PlatformSetting {
   id: string;
@@ -176,6 +177,7 @@ export default function SuperAdminSettingsPage() {
         <div className="space-y-6">
           <HomepageHeroManager />
           <HomepageCollageManager />
+          <PageHeroImagesManager />
           <section className="page-surface rounded-3xl p-6">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/15 text-brand-600">

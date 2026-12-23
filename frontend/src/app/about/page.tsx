@@ -2,9 +2,7 @@ import Link from "next/link";
 import PublicHeader from "@/components/ui/PublicHeader";
 import PublicFooter from "@/components/ui/PublicFooter";
 import TeamSection from "@/components/about/TeamSection";
-
-const storyImage =
-  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1400&q=85&auto=format&fit=crop";
+import AboutHeroImage from "@/components/about/AboutHeroImage";
 
 const missionPillars = [
   {
@@ -53,12 +51,7 @@ export default function AboutPage() {
             Terrabyte Academy was founded with a single mission: to close the tech skills gap in
             Nigeria by providing world-class, accessible, and career-focused technology education.
           </p>
-          <img
-            src={storyImage}
-            alt="Learners working together around a table during a technology class"
-            loading="lazy"
-            className="mx-auto mt-8 aspect-[16/8] w-full max-w-2xl rounded-xl object-cover shadow-[0_16px_40px_rgba(15,23,42,0.12)]"
-          />
+          <AboutHeroImage />
 
           <div className="mx-auto mt-10 grid max-w-6xl gap-7 text-left sm:grid-cols-3 sm:gap-8">
             {missionPillars.map((pillar, index) => (

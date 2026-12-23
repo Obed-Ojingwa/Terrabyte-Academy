@@ -6,6 +6,7 @@ import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import HomepageHeroManager from "@/components/site/HomepageHeroManager";
 import HomepageCollageManager from "@/components/site/HomepageCollageManager";
+import PageHeroImagesManager from "@/components/site/PageHeroImagesManager";
 import ContentImageField from "@/components/uploads/ContentImageField";
 import ContentImageGalleryField from "@/components/uploads/ContentImageGalleryField";
 import BlogContentEditor from "@/components/blog/BlogContentEditor";
@@ -234,6 +235,7 @@ export default function AdminContentPage() {
         <div className="space-y-6">
           <HomepageHeroManager />
           <HomepageCollageManager />
+          <PageHeroImagesManager />
         </div>
       )}
 

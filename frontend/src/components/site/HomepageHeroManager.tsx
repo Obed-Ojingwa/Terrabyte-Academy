@@ -8,13 +8,31 @@ import api from "@/lib/api";
 
 type HeroImageResponse = { url: string | null };
 
-export default function HomepageHeroManager() {
+type HeroImageManagerProps = {
+  /** Settings endpoint (GET/PUT/DELETE), relative to the API base URL. */
+  endpoint?: string;
+  queryKey?: readonly unknown[];
+  title?: string;
+  description?: string;
+  /** Short name used in toasts, e.g. "Homepage background". */
+  label?: string;
+  emptyText?: string;
+};
+
+export default function HomepageHeroManager({
+  endpoint = "/admin/settings/homepage-hero-image",
+  queryKey = ["homepage-hero-image"],
+  title = "Homepage background",
+  description = "Upload, replace, or remove the image behind the homepage hero.",
+  label = "Homepage background",
+  emptyText = "Using the default homepage image",
+}: HeroImageManagerProps = {}) {
   const queryClient = useQueryClient();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const heroQuery = useQuery({
-    queryKey: ["homepage-hero-image"],
-    queryFn: async () => (await api.get<HeroImageResponse>("/admin/settings/homepage-hero-image")).data,
+    queryKey,
+    queryFn: async () => (await api.get<HeroImageResponse>(endpoint)).data,
   });
 
   useEffect(() => {
@@ -23,22 +41,22 @@ export default function HomepageHeroManager() {
 
   const saveHeroMutation = useMutation({
     mutationFn: async (url: string) =>
-      api.put("/admin/settings/homepage-hero-image", {
+      api.put(endpoint, {
         value: url,
-        description: "Homepage background image",
+        description: `${label} image`,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["homepage-hero-image"] });
-      toast.success("Homepage background updated");
+      queryClient.invalidateQueries({ queryKey });
+      toast.success(`${label} updated`);
     },
   });
 
   const deleteHeroMutation = useMutation({
-    mutationFn: async () => api.delete("/admin/settings/homepage-hero-image"),
+    mutationFn: async () => api.delete(endpoint),
     onSuccess: () => {
       setPreviewUrl(null);
-      queryClient.invalidateQueries({ queryKey: ["homepage-hero-image"] });
-      toast.success("Homepage background removed");
+      queryClient.invalidateQueries({ queryKey });
+      toast.success(`${label} removed`);
     },
   });
 
@@ -56,7 +74,7 @@ export default function HomepageHeroManager() {
       setPreviewUrl(data.url);
       await saveHeroMutation.mutateAsync(data.url);
     } catch {
-      toast.error("Unable to upload homepage image");
+      toast.error(`Unable to upload ${label.toLowerCase()} image`);
     } finally {
       event.target.value = "";
     }
@@ -71,17 +89,17 @@ export default function HomepageHeroManager() {
           <ImageIcon size={18} />
         </div>
         <div>
-          <h2 className="font-semibold text-slate-950">Homepage background</h2>
-          <p className="text-sm text-slate-500">Upload, replace, or remove the image behind the homepage hero.</p>
+          <h2 className="font-semibold text-slate-950">{title}</h2>
+          <p className="text-sm text-slate-500">{description}</p>
         </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
         {previewUrl ? (
-          <img src={previewUrl} alt="Homepage hero preview" className="h-48 w-full object-cover" />
+          <img src={previewUrl} alt={`${label} preview`} className="h-48 w-full object-cover" />
         ) : (
           <div className="grid h-48 place-items-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-            <p className="text-sm text-white/60">Using the default homepage image</p>
+            <p className="text-sm text-white/60">{emptyText}</p>
           </div>
         )}
       </div>

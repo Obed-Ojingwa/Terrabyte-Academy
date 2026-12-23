@@ -196,6 +196,85 @@ async def reset_homepage_collage(
     return defaults
 
 
+PAGE_HERO_SETTING_KEYS = {
+    "about": "about_hero_image_url",
+    "contact": "contact_hero_image_url",
+}
+
+
+def _page_hero_key(page: str) -> str:
+    key = PAGE_HERO_SETTING_KEYS.get(page)
+    if key is None:
+        raise HTTPException(status_code=404, detail="Unknown page")
+    return key
+
+
+@router.get("/settings/page-hero/{page}")
+async def get_page_hero_image(page: str, db: AsyncSession = Depends(get_db)):
+    key = _page_hero_key(page)
+    result = await db.execute(select(PlatformSetting).where(PlatformSetting.key == key))
+    setting = result.scalar_one_or_none()
+    return {"url": setting.value if setting and setting.value else None}
+
+
+@router.put("/settings/page-hero/{page}")
+async def update_page_hero_image(
+    page: str,
+    payload: PlatformSettingCreateUpdate,
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    key = _page_hero_key(page)
+    url = _clean_collage_url(payload.value)
+    if not url:
+        raise HTTPException(status_code=422, detail="Image URL is required")
+    description = f"{page.capitalize()} page hero image"
+    result = await db.execute(select(PlatformSetting).where(PlatformSetting.key == key))
+    setting = result.scalar_one_or_none()
+    if not setting:
+        setting = PlatformSetting(key=key, value=url, description=description, updated_by=current_user.id)
+        db.add(setting)
+    else:
+        setting.value = url
+        setting.description = description
+        setting.updated_by = current_user.id
+
+    await _record_activity(
+        db,
+        str(current_user.id),
+        f"update_{page}_hero_image",
+        resource_type="platform_setting",
+        resource_id=key,
+        description=f"Updated the {page} page hero image",
+    )
+    await db.commit()
+    return {"url": url}
+
+
+@router.delete("/settings/page-hero/{page}")
+async def delete_page_hero_image(
+    page: str,
+    current_user=Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    key = _page_hero_key(page)
+    result = await db.execute(select(PlatformSetting).where(PlatformSetting.key == key))
+    setting = result.scalar_one_or_none()
+    if setting:
+        setting.value = ""
+        setting.updated_by = current_user.id
+        await _record_activity(
+            db,
+            str(current_user.id),
+            f"delete_{page}_hero_image",
+            resource_type="platform_setting",
+            resource_id=key,
+            description=f"Removed the custom {page} page hero image",
+        )
+        await db.commit()
+    return {"url": None}
+
+
 async def _record_activity(
     db: AsyncSession,
     user_id: str,

@@ -6,6 +6,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/f
 import { toast } from "react-hot-toast";
 import PublicHeader from "@/components/ui/PublicHeader";
 import PublicFooter from "@/components/ui/PublicFooter";
+import { usePageHeroImage } from "@/lib/pageHero";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_NUMBERS,
@@ -28,6 +29,7 @@ const fieldClassName =
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [loading, setLoading] = useState(false);
+  const heroImage = usePageHeroImage("contact");
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -50,6 +52,13 @@ export default function ContactPage() {
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_95%,rgba(49,83,255,0.95),transparent_48%),radial-gradient(ellipse_at_56%_0%,rgba(26,41,131,0.9),transparent_45%),radial-gradient(ellipse_at_88%_44%,rgba(66,91,222,0.8),transparent_36%),linear-gradient(115deg,#10184c_0%,#07112b_55%,#111b55_100%)]"
           />
+          {heroImage && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-cover bg-center"
+              style={{ backgroundImage: `linear-gradient(115deg, rgba(9,20,55,.88) 0%, rgba(9,20,55,.6) 55%, rgba(9,20,55,.35) 100%), url("${heroImage}")` }}
+            />
+          )}
           <div
             aria-hidden="true"
             className="absolute -right-10 -top-32 -z-10 h-[420px] w-[420px] rounded-full border border-white/10 bg-[radial-gradient(ellipse_at_35%_35%,rgba(97,123,255,0.45),rgba(7,15,43,0.08)_58%,transparent_70%)] shadow-[inset_0_0_80px_rgba(74,101,255,0.38)] sm:-right-4"
