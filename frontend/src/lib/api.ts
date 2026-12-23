@@ -69,8 +69,13 @@ api.interceptors.response.use(
         return api.request(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        useAuthStore.getState().logout();
-        if (typeof window !== "undefined") window.location.href = "/auth/login";
+        // Only end the session when the server actually rejects the refresh token.
+        // Network errors, cold starts, and 5xx responses are transient and must not log users out.
+        const refreshStatus = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
+        if (refreshStatus === 401 || refreshStatus === 403) {
+          useAuthStore.getState().logout();
+          if (typeof window !== "undefined") window.location.href = "/auth/login";
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
