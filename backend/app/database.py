@@ -1,4 +1,5 @@
 from typing import Any
+from uuid import uuid4
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import create_engine
@@ -10,6 +11,10 @@ engine_kwargs = {
     "echo": settings.DEBUG,
     "pool_pre_ping": True,
 }
+
+
+def _unique_prepared_statement_name() -> str:
+    return f"__asyncpg_{uuid4().hex}__"
 
 
 def build_engine_options(database_url: str) -> dict[str, Any]:
@@ -24,7 +29,16 @@ def build_engine_options(database_url: str) -> dict[str, Any]:
     if database_url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
     else:
-        connect_args = {"statement_cache_size": 0}
+        # Supabase / PgBouncer run in "transaction" pool mode, where one app connection can be
+        # served by different server connections. asyncpg's sequential prepared-statement names
+        # ("__asyncpg_stmt_1__", ...) then collide or vanish, causing intermittent
+        # "prepared statement ... does not exist" errors. Disable both statement caches and give
+        # every prepared statement a unique name, as recommended by SQLAlchemy for PgBouncer.
+        connect_args = {
+            "statement_cache_size": 0,
+            "prepared_statement_cache_size": 0,
+            "prepared_statement_name_func": _unique_prepared_statement_name,
+        }
         parsed = urlsplit(database_url)
         query_params = dict(parse_qsl(parsed.query, keep_blank_values=True))
 
