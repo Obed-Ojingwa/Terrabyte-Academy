@@ -63,17 +63,19 @@ export default function ContactPage() {
             aria-hidden="true"
             className="absolute -right-10 -top-32 -z-10 h-[420px] w-[420px] rounded-full border border-white/10 bg-[radial-gradient(ellipse_at_35%_35%,rgba(97,123,255,0.45),rgba(7,15,43,0.08)_58%,transparent_70%)] shadow-[inset_0_0_80px_rgba(74,101,255,0.38)] sm:-right-4"
           />
+          {/* Removed "Contact" */}
           <div
             aria-hidden="true"
             className="absolute right-8 top-1/2 hidden -translate-y-1/2 rotate-90 text-6xl font-black tracking-[0.12em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.42)] lg:block"
           >
-            Contacts
+            
+
           </div>
           <div className="relative">
             {/* Removed the ✣ */}
             <div aria-hidden="true" className="mb-3 text-2xl font-bold leading-none text-white"></div> 
             {/* Removed "Contact" */}
-            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl"></h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contact</h1>
           </div>
           <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
             <span>Home</span>
