@@ -70,7 +70,7 @@ export default function ContactPage() {
             Contacts
           </div>
           <div className="relative">
-            <div aria-hidden="true" className="mb-3 text-2xl font-bold leading-none text-white">✣</div>
+            <div aria-hidden="true" className="mb-3 text-2xl font-bold leading-none text-white"></div>
             <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contacts</h1>
           </div>
           <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
