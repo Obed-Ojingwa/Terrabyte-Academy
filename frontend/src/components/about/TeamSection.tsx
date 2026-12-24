@@ -37,7 +37,7 @@ export default function TeamSection() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading team profiles">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index}>
-                <div className="aspect-[4/3] animate-pulse rounded-lg bg-slate-100" />
+                <div className="aspect-[4/5] animate-pulse rounded-lg bg-slate-100" />
                 <div className="space-y-3 py-3">
                   <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
                   <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
@@ -58,13 +58,13 @@ export default function TeamSection() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((member) => (
               <article key={member.id} className="group min-w-0">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-gradient-to-br from-blue-100 via-slate-100 to-indigo-100">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-gradient-to-br from-blue-100 via-slate-100 to-indigo-100">
                   {member.image_url ? (
                     <img
                       src={member.image_url}
                       alt={member.name}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_top_right,rgba(91,163,232,0.35),transparent_55%),linear-gradient(135deg,#eaf3ff,#f8fafc_55%,#e0e7ff)]">
