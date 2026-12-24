@@ -72,13 +72,13 @@ export default function ContactPage() {
           <div className="relative">
             {/* Removed the ✣ */}
             <div aria-hidden="true" className="mb-3 text-2xl font-bold leading-none text-white"></div> 
-            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contacts</h1>
+            {/* Removed "Contact" */}
+            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl"></h1>
           </div>
           <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
             <span>Home</span>
             <span className="mx-2 text-slate-400">/</span>
-            {/* Removed "Contact" */}
-            <span className="font-semibold text-slate-900"></span>
+            <span className="font-semibold text-slate-900">Contacts</span>
           </div>
         </div>
       </section>
