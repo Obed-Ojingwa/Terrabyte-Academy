@@ -25,7 +25,6 @@ import {
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourses, usePopularCourses } from "@/hooks/useCourses";
-import { formatCurrency } from "@/lib/utils";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_NUMBERS,
@@ -264,10 +263,7 @@ function FeaturedCourseCard({ course }: { course: Course }) {
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">
           {course.description || "Explore the course details and discover practical skills you can build with Terrabyte Academy."}
         </p>
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4 mt-5">
-          <span className="font-extrabold text-[#102044]">
-            {Number(course.price) === 0 ? "Free" : formatCurrency(course.price)}
-          </span>
+        <div className="mt-auto flex items-center justify-end gap-3 border-t border-slate-100 pt-4 mt-5">
           <Link
             href={`/public/courses/${course.id}`}
             className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-700 hover:text-white"
@@ -514,7 +510,6 @@ export default function HomePage() {
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-1 text-sm font-bold text-white">{course.title}</p>
                     <p className="mt-1 line-clamp-1 text-xs text-blue-100/60">{course.category || course.level || "Explore the course"}</p>
-                    <p className="mt-2 text-xs font-bold text-blue-300">{Number(course.price) === 0 ? "Free" : formatCurrency(course.price)}</p>
                   </div>
                   <ArrowUpRight size={17} className="mr-1 shrink-0 text-blue-200/60 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
                 </Link>
