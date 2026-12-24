@@ -60,8 +60,9 @@ export default function ContactPage() {
             />
           )}
           <div
-            aria-hidden="true"
-            className="absolute -right-10 -top-32 -z-10 h-[420px] w-[420px] rounded-full border border-white/10 bg-[radial-gradient(ellipse_at_35%_35%,rgba(97,123,255,0.45),rgba(7,15,43,0.08)_58%,transparent_70%)] shadow-[inset_0_0_80px_rgba(74,101,255,0.38)] sm:-right-4"
+          // Removed the decorative circle background
+            // aria-hidden="true"
+            // className="absolute -right-10 -top-32 -z-10 h-[420px] w-[420px] rounded-full border border-white/10 bg-[radial-gradient(ellipse_at_35%_35%,rgba(97,123,255,0.45),rgba(7,15,43,0.08)_58%,transparent_70%)] shadow-[inset_0_0_80px_rgba(74,101,255,0.38)] sm:-right-4"
           />
           {/* Removed "Contact" */}
           <div
@@ -77,11 +78,12 @@ export default function ContactPage() {
             {/* Removed "Contact" */}
             <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contact</h1>
           </div>
-          <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
+          {/* "REmoved the Home/Contacts breadcrumb" */}
+          {/* <div className="absolute bottom-0 right-8 rounded-t-2xl bg-white px-5 py-3 text-xs text-slate-600 sm:right-14">
             <span>Home</span>
             <span className="mx-2 text-slate-400">/</span>
             <span className="font-semibold text-slate-900">Contacts</span>
-          </div>
+          </div> */}
         </div>
       </section>
 
