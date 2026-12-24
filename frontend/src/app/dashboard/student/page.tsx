@@ -137,7 +137,7 @@ export default function StudentDashboard() {
               <div className="flex flex-col gap-4 md:flex-row md:items-start">
                 <div className="flex min-w-0 flex-1 gap-4">
                   {e.course?.thumbnail_url ? (
-                    <img src={e.course.thumbnail_url} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" />
+                    <img src={e.course.thumbnail_url} alt="" loading="lazy" decoding="async" className="h-16 w-20 shrink-0 rounded-xl object-cover" />
                   ) : (
                     <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-blue-50"><BookOpen size={20} className="text-blue-700"/></div>
                   )}

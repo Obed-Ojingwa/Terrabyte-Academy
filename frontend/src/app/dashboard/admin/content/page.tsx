@@ -304,7 +304,7 @@ export default function AdminContentPage() {
               {blogError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Could not load articles. Please retry.</p>}
               {blogPosts.map((post: any) => (
                 <div key={post.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  {post.cover_url && <img src={post.cover_url} alt="" className="mb-3 h-32 w-full rounded-lg object-cover" />}
+                  {post.cover_url && <img src={post.cover_url} alt="" loading="lazy" decoding="async" className="mb-3 h-32 w-full rounded-lg object-cover" />}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{post.title}</p>
@@ -385,7 +385,7 @@ export default function AdminContentPage() {
             <div className="space-y-3">
               {events.map((event: any) => (
                 <div key={event.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  {event.image_url && <img src={event.image_url} alt="" className="mb-3 h-32 w-full rounded-lg object-cover" />}
+                  {event.image_url && <img src={event.image_url} alt="" loading="lazy" decoding="async" className="mb-3 h-32 w-full rounded-lg object-cover" />}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{event.title}</p>

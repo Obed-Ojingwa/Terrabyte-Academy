@@ -13,27 +13,37 @@ class AnalyticsService:
         self.db = db
 
     async def get_admin_stats(self) -> dict:
-        role_row = (await self.db.execute(select(Role).where(Role.name == "student"))).scalar_one_or_none()
-        role_id = getattr(role_row, "id", role_row) if role_row is not None else None
-        total_students = (await self.db.execute(select(func.count()).where(User.role_id == role_id))).scalar() or 0
-        total_courses = (await self.db.execute(select(func.count()).select_from(Course))).scalar() or 0
-        total_revenue = (await self.db.execute(select(func.sum(Payment.amount)).where(Payment.status == "success"))).scalar() or 0
-        total_certs = (await self.db.execute(select(func.count()).where(Certificate.status == "issued"))).scalar() or 0
-        active_enrollments = (await self.db.execute(select(func.count()).where(Enrollment.status == "active"))).scalar() or 0
-        pending_reviews = (await self.db.execute(select(func.count()).where(Certificate.status == "pending"))).scalar() or 0
-        admin_users_result = await self.db.execute(
-            select(func.count())
-            .where(User.role_id.in_(select(Role.id).where(Role.name.in_(["super_admin", "admin"]))))
-        )
-        admin_users = admin_users_result.scalar() or 0
-        recent_users_result = await self.db.execute(select(User).order_by(User.created_at.desc()).limit(5))
-        if hasattr(recent_users_result, "scalars"):
-            recent_users = recent_users_result.scalars().all()
-        elif hasattr(recent_users_result, "all"):
-            recent_users = recent_users_result.all()
-        else:
-            recent_value = recent_users_result.scalar_one_or_none() if hasattr(recent_users_result, "scalar_one_or_none") else None
-            recent_users = [recent_value] if recent_value is not None else []
+        # One round trip for every count instead of one query per number: each database round
+        # trip to the hosted Postgres costs real latency, and this endpoint powers the dashboard.
+        def count_where(model, *conditions):
+            return select(func.count()).select_from(model).where(*conditions).scalar_subquery()
+
+        student_role_ids = select(Role.id).where(Role.name == "student")
+        admin_role_ids = select(Role.id).where(Role.name.in_(["super_admin", "admin"]))
+        totals = (
+            await self.db.execute(
+                select(
+                    count_where(User, User.role_id.in_(student_role_ids)).label("total_students"),
+                    select(func.count()).select_from(Course).scalar_subquery().label("total_courses"),
+                    select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "success").scalar_subquery().label("total_revenue"),
+                    count_where(Certificate, Certificate.status == "issued").label("total_certs"),
+                    count_where(Enrollment, Enrollment.status == "active").label("active_enrollments"),
+                    count_where(Certificate, Certificate.status == "pending").label("pending_reviews"),
+                    count_where(User, User.role_id.in_(admin_role_ids)).label("admin_users"),
+                )
+            )
+        ).one()
+        total_students = totals.total_students or 0
+        total_courses = totals.total_courses or 0
+        total_revenue = totals.total_revenue or 0
+        total_certs = totals.total_certs or 0
+        active_enrollments = totals.active_enrollments or 0
+        pending_reviews = totals.pending_reviews or 0
+        admin_users = totals.admin_users or 0
+
+        recent_users = (
+            await self.db.execute(select(User).order_by(User.created_at.desc()).limit(5))
+        ).scalars().all()
 
         return {
             "total_students": total_students,

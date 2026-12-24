@@ -1,6 +1,7 @@
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,6 +9,7 @@ from app.api.deps import require_admin
 from app.database import get_db
 from app.models.team_member import TeamMember
 from app.schemas.content import TeamMemberCreate, TeamMemberResponse, TeamMemberUpdate
+from app.services.image_service import PORTRAIT_MAX_DIMENSION, optimize_image
 from app.services.storage_service import StorageService
 
 router = APIRouter(prefix="/team", tags=["Team"])
@@ -95,10 +97,13 @@ async def upload_team_member_photo(
     if not contents or not image_format[1](contents):
         raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
 
-    key = f"team-profiles/{member.id}/{uuid4().hex}{image_format[0]}"
+    contents, content_type, extension = await run_in_threadpool(
+        optimize_image, contents, content_type, image_format[0], PORTRAIT_MAX_DIMENSION
+    )
+    key = f"team-profiles/{member.id}/{uuid4().hex}{extension}"
     try:
         storage = StorageService()
-        storage.upload_file(key, contents, content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, content_type)
         member.image_url = storage.get_public_url(key)
         await db.commit()
         await db.refresh(member)

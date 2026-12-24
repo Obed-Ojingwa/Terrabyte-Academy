@@ -4,6 +4,7 @@ import mimetypes
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -12,6 +13,11 @@ from app.api.deps import get_current_user, require_admin
 from app.database import get_db
 from app.models.course import Lesson, Material
 from app.services.course_access_service import require_course_access
+from app.services.image_service import (
+    CONTENT_MAX_DIMENSION,
+    HERO_MAX_DIMENSION,
+    optimize_image,
+)
 from app.services.storage_service import StorageService
 
 router = APIRouter(prefix="/storage", tags=["Storage"])
@@ -45,10 +51,13 @@ async def upload_homepage_hero(
     if not contents or not image_format[1](contents):
         raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
 
-    key = f"homepage-hero/{current_user.id}/{uuid4().hex}{image_format[0]}"
+    contents, content_type, extension = await run_in_threadpool(
+        optimize_image, contents, content_type, image_format[0], HERO_MAX_DIMENSION
+    )
+    key = f"homepage-hero/{current_user.id}/{uuid4().hex}{extension}"
     try:
         storage = StorageService()
-        storage.upload_file(key, contents, content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, content_type)
         url = storage.get_public_url(key)
     except HTTPException:
         raise
@@ -74,10 +83,13 @@ async def upload_content_image(
     if not contents or not image_format[1](contents):
         raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
 
-    key = f"content-images/{current_user.id}/{uuid4().hex}{image_format[0]}"
+    contents, content_type, extension = await run_in_threadpool(
+        optimize_image, contents, content_type, image_format[0], CONTENT_MAX_DIMENSION
+    )
+    key = f"content-images/{current_user.id}/{uuid4().hex}{extension}"
     try:
         storage = StorageService()
-        storage.upload_file(key, contents, content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, content_type)
         url = storage.get_public_url(key)
     except HTTPException:
         raise
@@ -97,7 +109,7 @@ async def upload_file(
     key = f"uploads/{current_user.id}/{file.filename}"
     try:
         contents = await file.read()
-        storage.upload_file(key, contents, file.content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, file.content_type)
     except HTTPException:
         raise
     except Exception as exc:
@@ -121,10 +133,13 @@ async def upload_course_thumbnail(
     if not contents or not image_format[1](contents):
         raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
 
-    key = f"course-thumbnails/{current_user.id}/{uuid4().hex}{image_format[0]}"
+    contents, content_type, extension = await run_in_threadpool(
+        optimize_image, contents, content_type, image_format[0], CONTENT_MAX_DIMENSION
+    )
+    key = f"course-thumbnails/{current_user.id}/{uuid4().hex}{extension}"
     try:
         storage = StorageService()
-        storage.upload_file(key, contents, content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, content_type)
         url = storage.get_public_url(key)
     except HTTPException:
         raise
@@ -157,10 +172,14 @@ async def serve_storage_file(
         await require_course_access(db, current_user, material.lesson.module.course_id)
 
     try:
-        contents = StorageService().download_file(normalized_key)
+        contents = await run_in_threadpool(StorageService().download_file, normalized_key)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail="File not found") from exc
+    # Uploaded files get unique random names and never change, so browsers can cache public
+    # ones for a long time. Course materials are access-controlled and must stay private.
+    cache_control = "private, no-store" if normalized_key.startswith("materials/") else "public, max-age=31536000, immutable"
     return Response(
         content=contents,
         media_type=mimetypes.guess_type(normalized_key)[0] or "application/octet-stream",
+        headers={"Cache-Control": cache_control},
     )

@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
@@ -9,6 +10,7 @@ from app.api.deps import get_current_user, require_admin
 from app.models.user import Role, User
 from app.schemas.auth import UserCreateRequest, UserUpdateRequest
 from app.core.security import hash_password
+from app.services.image_service import AVATAR_MAX_DIMENSION, optimize_image
 from app.services.storage_service import StorageService
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -94,11 +96,13 @@ async def upload_my_avatar(
     if not contents or not avatar_format[1](contents):
         raise HTTPException(status_code=415, detail="The uploaded file does not match its image type")
 
-    extension = avatar_format[0]
+    contents, content_type, extension = await run_in_threadpool(
+        optimize_image, contents, content_type, avatar_format[0], AVATAR_MAX_DIMENSION
+    )
     key = f"avatars/{current_user.id}/{uuid.uuid4().hex}{extension}"
     storage = StorageService()
     try:
-        storage.upload_file(key, contents, content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, content_type)
         avatar_url = storage.get_public_url(key)
     except HTTPException:
         raise

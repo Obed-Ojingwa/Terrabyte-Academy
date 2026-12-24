@@ -60,6 +60,9 @@ class StorageService:
             Key=normalized_name,
             Body=payload,
             ContentType=content_type or "application/octet-stream",
+            # Keys are unique per upload and never overwritten, so browsers/CDNs can cache them.
+            # Course materials are access-controlled and must not be cached publicly.
+            CacheControl="private, no-store" if normalized_name.startswith("materials/") else "public, max-age=31536000, immutable",
         )
         return normalized_name
 

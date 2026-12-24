@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -42,7 +43,7 @@ async def upload_lesson_material(
     key = f"materials/{lesson.module.course_id}/{lesson_id}/{uuid.uuid4().hex}_{file.filename}"
     try:
         contents = await file.read()
-        storage.upload_file(key, contents, file.content_type)
+        await run_in_threadpool(storage.upload_file, key, contents, file.content_type)
     except HTTPException:
         raise
     except Exception as exc:

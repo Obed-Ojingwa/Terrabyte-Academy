@@ -327,7 +327,7 @@ export default function AdminTeamPage() {
                   <div className="flex gap-3 p-3.5">
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100">
                       {member.image_url ? (
-                        <img src={member.image_url} alt="" className="h-full w-full object-cover" />
+                        <img src={member.image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                       ) : (
                         <div className="grid h-full place-items-center text-xl font-black text-brand-600">
                           {member.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}

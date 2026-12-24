@@ -223,10 +223,13 @@ function CourseArtwork({ course }: { course: Course }) {
           : "⌘";
 
   return (
-    <div
-      className="relative h-40 overflow-hidden bg-gradient-to-br from-blue-700 via-[#244a9d] to-[#0c1a39]"
-      style={image ? { backgroundImage: `linear-gradient(135deg, rgba(7,20,47,.18), rgba(7,20,47,.4)), url("${image}")`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}
-    >
+    <div className="relative h-40 overflow-hidden bg-gradient-to-br from-blue-700 via-[#244a9d] to-[#0c1a39]">
+      {image && (
+        <>
+          <img src={image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(135deg,rgba(7,20,47,.18),rgba(7,20,47,.4))]" />
+        </>
+      )}
       {!image && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="absolute h-36 w-36 rounded-full border border-white/10" />
@@ -393,7 +396,7 @@ export default function HomePage() {
           </div>
           <div className="relative mx-auto w-full max-w-xl lg:pt-5">
             <div className="h-64 overflow-hidden rounded-[1.8rem] shadow-[0_25px_70px_rgba(16,32,68,.2)] sm:h-80">
-              <div className="h-full w-full bg-cover bg-center transition duration-700 hover:scale-105" style={{ backgroundImage: `url("${imageCollage[0]}")` }} />
+              <img src={imageCollage[0]} alt="Learners collaborating at Terrabyte Academy" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 hover:scale-105" />
             </div>
             {showCollageLogo && (
             <div className="absolute -bottom-9 left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-white shadow-xl sm:h-20 sm:w-20">
@@ -403,7 +406,7 @@ export default function HomePage() {
             <div className="mt-3 grid grid-cols-2 gap-3">
               {imageCollage.slice(1).map((image, index) => (
                 <div key={`${index}-${image}`} className="h-32 overflow-hidden rounded-2xl shadow-md sm:h-40">
-                  <div className="h-full w-full bg-cover bg-center transition duration-700 hover:scale-105" style={{ backgroundImage: `url("${image}")` }} />
+                  <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 hover:scale-105" />
                 </div>
               ))}
             </div>
@@ -502,7 +505,7 @@ export default function HomePage() {
                 >
                   <div className="h-[76px] w-[88px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-blue-500 to-[#12254c]">
                     {course.thumbnail_url ? (
-                      <div className="h-full w-full bg-cover bg-center transition duration-500 group-hover:scale-105" style={{ backgroundImage: `url("${course.thumbnail_url}")` }} />
+                      <img src={course.thumbnail_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-3xl"><BookOpen size={25} className="text-blue-100" /></div>
                     )}
