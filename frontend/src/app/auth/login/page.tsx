@@ -63,7 +63,7 @@ export default function LoginPage() {
           <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
             Welcome back
           </h1>
-          <p className="mt-1 font-serif text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500">
             Sign in to continue your learning journey
           </p>
         </header>
@@ -184,7 +184,7 @@ export default function LoginPage() {
 
         <section aria-label="Student story and learning statistics" className="mt-5">
           <div className="rounded-xl border border-blue-100 bg-white/80 px-4 py-3 text-center shadow-sm">
-            <p className="font-serif text-xs leading-relaxed text-slate-600">
+            <p className="text-xs leading-relaxed text-slate-600">
               &ldquo;The investment I made at Terrabyte paid back tenfold within six months of graduating.&rdquo;
             </p>
             <p className="mt-2 text-xs font-semibold text-slate-800">Emeka Nwosu</p>

@@ -63,7 +63,7 @@ export default function RegisterPage() {
           <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
             Create your account
           </h1>
-          <p className="mt-1 font-serif text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500">
             Join 2,400+ students already learning
           </p>
         </header>
