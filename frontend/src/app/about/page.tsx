@@ -26,13 +26,6 @@ const values = [
   { title: "Career Outcomes", desc: "We measure success by where our students go, not just whether they finish." },
 ];
 
-const stats = [
-  { value: "2,400+", label: "Students Trained" },
-  { value: "48", label: "Courses Offered" },
-  { value: "95%", label: "Completion Rate" },
-  { value: "412", label: "Certificates Issued" },
-];
-
 export default function AboutPage() {
   return (
     <main className="min-h-screen bg-white font-sans text-slate-950">
@@ -96,19 +89,6 @@ export default function AboutPage() {
       </section>
 
       <TeamSection />
-
-      <section className="border-y border-slate-200/80 bg-white px-6 py-8 sm:px-8">
-        <div className="mx-auto grid max-w-4xl grid-cols-2 divide-y divide-slate-200 text-center sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          {stats.map((stat) => (
-            <div key={stat.label} className="px-3 py-5 sm:py-2">
-              <p className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-                {stat.value}
-              </p>
-              <p className="mt-1 text-xs text-slate-600">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <section className="px-6 py-14 text-center sm:px-8 sm:py-16">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">

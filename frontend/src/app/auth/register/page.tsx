@@ -64,7 +64,7 @@ export default function RegisterPage() {
             Create your account
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Join 2,400+ students already learning
+            Join students already learning
           </p>
         </header>
 

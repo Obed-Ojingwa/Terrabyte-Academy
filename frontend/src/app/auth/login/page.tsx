@@ -21,12 +21,6 @@ type FormData = z.infer<typeof schema>;
 const inputClassName =
   "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
-const learningStats = [
-  { value: "2,400+", label: "Students" },
-  { value: "48", label: "Courses" },
-  { value: "95%", label: "Completion" },
-];
-
 export default function LoginPage() {
   const { mutate: login, isPending } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
@@ -182,24 +176,13 @@ export default function LoginPage() {
           </Link>
         </section>
 
-        <section aria-label="Student story and learning statistics" className="mt-5">
+        <section aria-label="Student story" className="mt-5">
           <div className="rounded-xl border border-blue-100 bg-white/80 px-4 py-3 text-center shadow-sm">
             <p className="text-xs leading-relaxed text-slate-600">
               &ldquo;The investment I made at Terrabyte paid back tenfold within six months of graduating.&rdquo;
             </p>
             <p className="mt-2 text-xs font-semibold text-slate-800">Emeka Nwosu</p>
             <p className="text-[10px] text-slate-500">Data Engineer, Flutterwave</p>
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {learningStats.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-lg border border-slate-200/90 bg-white/90 px-2 py-2 text-center shadow-sm"
-              >
-                <p className="text-sm font-bold text-slate-900">{stat.value}</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">{stat.label}</p>
-              </div>
-            ))}
           </div>
         </section>
       </div>
