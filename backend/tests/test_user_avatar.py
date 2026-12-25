@@ -224,3 +224,24 @@ def test_s3_upload_failure_is_logged_and_returns_actionable_error(monkeypatch, c
     assert error.value.status_code == 502
     assert "Check the S3 endpoint, credentials, region, bucket, and permissions" in error.value.detail
     assert "AccessDenied" in caplog.text
+
+
+def test_s3_webp_mime_rejection_explains_bucket_configuration(monkeypatch):
+    class RejectedWebpClient:
+        def put_object(self, **kwargs):
+            raise ClientError(
+                {"Error": {"Code": "InvalidMimeType", "Message": "mime type image/webp is not supported"}},
+                "PutObject",
+            )
+
+    monkeypatch.setattr(storage_service.settings, "ALLOW_LOCAL_STORAGE", False)
+    monkeypatch.setattr(storage_service.settings, "S3_ENDPOINT_URL", "https://project.supabase.co/storage/v1/s3")
+    monkeypatch.setattr(storage_service.settings, "S3_BUCKET_NAME", "academy-assets")
+    monkeypatch.setattr(storage_service.StorageService, "_build_client", lambda self: RejectedWebpClient())
+    service = storage_service.StorageService()
+
+    with pytest.raises(HTTPException) as error:
+        service.upload_file("homepage-hero/image.webp", b"image", "image/webp")
+
+    assert error.value.status_code == 415
+    assert "Add image/webp to its allowed MIME types" in error.value.detail

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useEffect, useState } from "react";
+import axios from "axios";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 
@@ -37,8 +38,11 @@ export default function MediaUploader({ label, accept = "image/*", uploadUrl = "
       setPreview(data.url);
       onUploaded?.(data.url, data.key);
       toast.success(`${label} uploaded`);
-    } catch {
-      toast.error(`Unable to upload ${label.toLowerCase()}`);
+    } catch (error) {
+      const detail = axios.isAxiosError(error) && typeof error.response?.data?.detail === "string"
+        ? error.response.data.detail
+        : `Unable to upload ${label.toLowerCase()}`;
+      toast.error(detail);
     } finally {
       setUploading(false);
       event.target.value = "";

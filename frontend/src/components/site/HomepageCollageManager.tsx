@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useState } from "react";
+import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LayoutGrid, RotateCcw, Trash2, Upload } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -63,8 +64,11 @@ export default function HomepageCollageManager() {
         headers: { "Content-Type": "multipart/form-data" },
       });
       await saveMutation.mutateAsync(withImage(slot, data.url));
-    } catch {
-      toast.error("Unable to upload collage image");
+    } catch (error) {
+      const detail = axios.isAxiosError(error) && typeof error.response?.data?.detail === "string"
+        ? error.response.data.detail
+        : "Unable to upload collage image";
+      toast.error(detail);
     } finally {
       setUploadingSlot(null);
       event.target.value = "";

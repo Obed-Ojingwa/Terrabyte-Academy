@@ -91,6 +91,12 @@ class StorageService:
                 endpoint_host,
                 normalized_name.partition("/")[0],
             )
+            error_code = exc.response.get("Error", {}).get("Code") if isinstance(exc, ClientError) else None
+            if error_code == "InvalidMimeType":
+                raise HTTPException(
+                    status_code=415,
+                    detail="The storage bucket does not allow this type. Add another supported image and retry.",
+                ) from exc
             raise HTTPException(
                 status_code=502,
                 detail="Object storage upload failed. Check the S3 endpoint, credentials, region, bucket, and permissions.",

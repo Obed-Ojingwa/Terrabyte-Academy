@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useEffect, useState } from "react";
+import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -73,8 +74,11 @@ export default function HomepageHeroManager({
       });
       setPreviewUrl(data.url);
       await saveHeroMutation.mutateAsync(data.url);
-    } catch {
-      toast.error(`Unable to upload ${label.toLowerCase()} image`);
+    } catch (error) {
+      const detail = axios.isAxiosError(error) && typeof error.response?.data?.detail === "string"
+        ? error.response.data.detail
+        : `Unable to upload ${label.toLowerCase()} image`;
+      toast.error(detail);
     } finally {
       event.target.value = "";
     }
