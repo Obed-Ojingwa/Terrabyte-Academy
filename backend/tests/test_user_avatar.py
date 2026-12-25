@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from botocore.exceptions import ClientError
 from fastapi import HTTPException
 from starlette.datastructures import Headers, UploadFile
 
@@ -189,3 +190,37 @@ def test_s3_public_base_url_can_route_images_through_backend(monkeypatch):
     url = service.get_public_url("course-thumbnails/image.webp")
 
     assert url == "https://api.example.com/storage/course-thumbnails/image.webp"
+
+
+def test_custom_s3_endpoint_uses_path_style_requests(monkeypatch):
+    created = {}
+    monkeypatch.setattr(storage_service.settings, "S3_ENDPOINT_URL", "https://project.supabase.co/storage/v1/s3")
+    monkeypatch.setattr(storage_service.settings, "S3_ACCESS_KEY", "access")
+    monkeypatch.setattr(storage_service.settings, "S3_SECRET_KEY", "secret")
+    monkeypatch.setattr(storage_service.boto3, "client", lambda service, **kwargs: created.update(kwargs) or object())
+
+    storage_service.StorageService()
+
+    assert created["config"].s3["addressing_style"] == "path"
+
+
+def test_s3_upload_failure_is_logged_and_returns_actionable_error(monkeypatch, caplog):
+    class FailedS3Client:
+        def put_object(self, **kwargs):
+            raise ClientError(
+                {"Error": {"Code": "AccessDenied", "Message": "Upload is not permitted"}},
+                "PutObject",
+            )
+
+    monkeypatch.setattr(storage_service.settings, "ALLOW_LOCAL_STORAGE", False)
+    monkeypatch.setattr(storage_service.settings, "S3_ENDPOINT_URL", "https://project.supabase.co/storage/v1/s3")
+    monkeypatch.setattr(storage_service.settings, "S3_BUCKET_NAME", "academy-assets")
+    monkeypatch.setattr(storage_service.StorageService, "_build_client", lambda self: FailedS3Client())
+    service = storage_service.StorageService()
+
+    with pytest.raises(HTTPException) as error:
+        service.upload_file("homepage-hero/image.webp", b"image", "image/webp")
+
+    assert error.value.status_code == 502
+    assert "Check the S3 endpoint, credentials, region, bucket, and permissions" in error.value.detail
+    assert "AccessDenied" in caplog.text

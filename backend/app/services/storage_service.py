@@ -1,13 +1,17 @@
+import logging
 import os
 from pathlib import Path
 from typing import BinaryIO
+from urllib.parse import urlsplit
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class StorageService:
@@ -29,7 +33,10 @@ class StorageService:
     def _build_client(self):
         if not self.access_key or not self.secret_key:
             return None
-        config = Config(signature_version="s3v4")
+        config = Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"} if self.endpoint_url else {},
+        )
         return boto3.client(
             "s3",
             aws_access_key_id=self.access_key,
@@ -66,15 +73,28 @@ class StorageService:
         if not self.bucket:
             raise HTTPException(status_code=503, detail="Object storage bucket is not configured")
         payload = bytes(file_obj) if isinstance(file_obj, (bytes, bytearray)) else file_obj.read()
-        self.client.put_object(
-            Bucket=self.bucket,
-            Key=normalized_name,
-            Body=payload,
-            ContentType=content_type or "application/octet-stream",
-            # Keys are unique per upload and never overwritten, so browsers/CDNs can cache them.
-            # Course materials are access-controlled and must not be cached publicly.
-            CacheControl="private, no-store" if normalized_name.startswith("materials/") else "public, max-age=31536000, immutable",
-        )
+        try:
+            self.client.put_object(
+                Bucket=self.bucket,
+                Key=normalized_name,
+                Body=payload,
+                ContentType=content_type or "application/octet-stream",
+                # Keys are unique per upload and never overwritten, so browsers/CDNs can cache them.
+                # Course materials are access-controlled and must not be cached publicly.
+                CacheControl="private, no-store" if normalized_name.startswith("materials/") else "public, max-age=31536000, immutable",
+            )
+        except (BotoCoreError, ClientError) as exc:
+            endpoint_host = urlsplit(self.endpoint_url).netloc if self.endpoint_url else "Amazon S3"
+            logger.exception(
+                "Object storage upload failed (bucket=%s, endpoint=%s, key_prefix=%s)",
+                self.bucket,
+                endpoint_host,
+                normalized_name.partition("/")[0],
+            )
+            raise HTTPException(
+                status_code=502,
+                detail="Object storage upload failed. Check the S3 endpoint, credentials, region, bucket, and permissions.",
+            ) from exc
         return normalized_name
 
     def get_public_url(self, key: str) -> str:
