@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from starlette.datastructures import Headers, UploadFile
 
 from app.api.v1 import storage, users
+from app.services import storage_service
 
 
 class FakeDB:
@@ -149,3 +150,42 @@ def test_course_thumbnail_upload_rejects_invalid_files(contents, content_type, e
         asyncio.run(storage.upload_course_thumbnail(make_upload(contents, content_type), admin))
 
     assert error.value.status_code == expected_status
+
+
+def test_upload_requires_persistent_storage_by_default(monkeypatch, tmp_path):
+    monkeypatch.setattr(storage_service.settings, "ALLOW_LOCAL_STORAGE", False)
+    monkeypatch.setattr(storage_service.settings, "LOCAL_STORAGE_DIR", str(tmp_path))
+    monkeypatch.setattr(storage_service.StorageService, "_build_client", lambda self: None)
+    service = storage_service.StorageService()
+
+    with pytest.raises(HTTPException) as error:
+        service.upload_file("homepage-hero/image.png", b"image", "image/png")
+
+    assert error.value.status_code == 503
+    assert "Persistent object storage is not configured" in error.value.detail
+    assert not (tmp_path / "homepage-hero" / "image.png").exists()
+
+
+def test_local_storage_remains_available_when_explicitly_enabled(monkeypatch, tmp_path):
+    monkeypatch.setattr(storage_service.settings, "ALLOW_LOCAL_STORAGE", True)
+    monkeypatch.setattr(storage_service.settings, "LOCAL_STORAGE_DIR", str(tmp_path))
+    monkeypatch.setattr(storage_service.StorageService, "_build_client", lambda self: None)
+    service = storage_service.StorageService()
+
+    key = service.upload_file("homepage-hero/image.png", b"image", "image/png")
+
+    assert key == "homepage-hero/image.png"
+    assert service.download_file(key) == b"image"
+
+
+def test_s3_public_base_url_can_route_images_through_backend(monkeypatch):
+    monkeypatch.setattr(storage_service.settings, "ALLOW_LOCAL_STORAGE", False)
+    monkeypatch.setattr(storage_service.settings, "S3_ENDPOINT_URL", "https://project.supabase.co/storage/v1/s3")
+    monkeypatch.setattr(storage_service.settings, "S3_PUBLIC_BASE_URL", "https://api.example.com/storage/")
+    monkeypatch.setattr(storage_service.settings, "S3_BUCKET_NAME", "academy-assets")
+    monkeypatch.setattr(storage_service.StorageService, "_build_client", lambda self: object())
+    service = storage_service.StorageService()
+
+    url = service.get_public_url("course-thumbnails/image.webp")
+
+    assert url == "https://api.example.com/storage/course-thumbnails/image.webp"

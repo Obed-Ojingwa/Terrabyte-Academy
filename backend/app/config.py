@@ -72,7 +72,9 @@ class Settings(BaseSettings):
     S3_BUCKET_NAME: str = ""
     S3_REGION: str = "us-east-1"
     S3_ENDPOINT_URL: str = ""
+    S3_PUBLIC_BASE_URL: str = ""
     LOCAL_STORAGE_DIR: str = "storage"
+    ALLOW_LOCAL_STORAGE: bool = False
 
     PAYSTACK_SECRET_KEY: str = ""
     PAYSTACK_PUBLIC_KEY: str = ""

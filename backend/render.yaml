@@ -41,6 +41,10 @@ services:
         value: us-east-1
       - key: S3_ENDPOINT_URL
         sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOW_LOCAL_STORAGE
+        value: "false"
       - key: PAYSTACK_SECRET_KEY
         sync: false
       - key: PAYSTACK_PUBLIC_KEY
@@ -92,3 +96,7 @@ services:
         value: us-east-1
       - key: S3_ENDPOINT_URL
         sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOW_LOCAL_STORAGE
+        value: "false"

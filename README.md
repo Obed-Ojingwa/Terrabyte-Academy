@@ -51,6 +51,15 @@ Configure these variables on the Render **web service** (or in `backend/.env` fo
 
 For local setup, copy the placeholders from `backend/.env.example` and fill them in. Render's environment variables are declared in `render.yaml`; add the secret values in the Render dashboard and redeploy. Without valid SMTP credentials, the app still completes registration and applications, but emails are logged as undelivered.
 
+### Persistent uploads (Render)
+Uploaded images and files must live in object storage, not the backend's local filesystem. Render's local filesystem is ephemeral; the database can retain an image URL even after a restart or instance replacement removes the file. The backend now refuses uploads when persistent storage is missing rather than reporting success for an image that may disappear.
+
+For Supabase Storage's S3 compatibility, create S3 credentials in the Supabase dashboard, then set `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`, `S3_REGION=us-east-1`, and `S3_ENDPOINT_URL=https://<project-ref>.supabase.co/storage/v1/s3` in the Render **web service**. Keep the bucket private. Set `S3_PUBLIC_BASE_URL` to `https://<your-backend-host>/storage` (use the backend's actual public Render URL); the frontend's image URLs will then go through the backend, which reads the private object using its S3 credentials. This avoids making private course materials public. Do not use the Supabase anon or service-role key as the S3 access key.
+
+For Amazon S3 instead, use `AWS_ACCESS_KEY`, `AWS_SECRET_KEY`, `AWS_BUCKET`, and `AWS_REGION`. Any S3 bucket policy granting public reads should be limited to public image prefixes, never private `materials/` objects. Keep credentials server-side. Configure the same storage credentials on the Celery worker for generated certificates. Keep `ALLOW_LOCAL_STORAGE=false` in deployed services; it is enabled in the local `.env.example` for development only.
+
+The database migration is not the cause, and no migration is needed. After storage is configured and deployed, re-upload any images that have already disappeared; their previous files cannot be recovered from the database.
+
 ### 3. Celery (background jobs)
 ```bash
 cd backend

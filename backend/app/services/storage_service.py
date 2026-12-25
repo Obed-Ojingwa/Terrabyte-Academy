@@ -11,7 +11,7 @@ from app.config import settings
 
 
 class StorageService:
-    """Uses S3-compatible object storage with a safe local fallback for local/dev use."""
+    """Uses S3-compatible storage, with local storage only when explicitly enabled."""
 
     def __init__(self):
         self.endpoint_url = getattr(settings, "S3_ENDPOINT_URL", "") or None
@@ -45,8 +45,19 @@ class StorageService:
         path.parent.mkdir(parents=True, exist_ok=True)
         return path
 
+    def _require_storage_backend(self) -> None:
+        if not self.client and not settings.ALLOW_LOCAL_STORAGE:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Persistent object storage is not configured. Configure S3-compatible "
+                    "storage, or explicitly enable local storage for development."
+                ),
+            )
+
     def upload_file(self, file_name: str, file_obj: BinaryIO | bytes, content_type: str | None = None) -> str:
         normalized_name = file_name.lstrip("/")
+        self._require_storage_backend()
         if not self.client:
             path = self._ensure_local_path(normalized_name)
             payload = bytes(file_obj) if isinstance(file_obj, (bytes, bytearray)) else file_obj.read()
@@ -68,7 +79,11 @@ class StorageService:
 
     def get_public_url(self, key: str) -> str:
         normalized_key = key.lstrip("/")
+        self._require_storage_backend()
         if self.client:
+            public_base_url = getattr(settings, "S3_PUBLIC_BASE_URL", "").strip().rstrip("/")
+            if public_base_url:
+                return f"{public_base_url}/{normalized_key}"
             if self.endpoint_url:
                 if not self.bucket:
                     raise HTTPException(status_code=503, detail="Object storage bucket is not configured")
@@ -82,6 +97,7 @@ class StorageService:
 
     def download_file(self, key: str) -> bytes:
         normalized_key = key.lstrip("/")
+        self._require_storage_backend()
         if self.client:
             if not self.bucket:
                 raise HTTPException(status_code=503, detail="Object storage bucket is not configured")
