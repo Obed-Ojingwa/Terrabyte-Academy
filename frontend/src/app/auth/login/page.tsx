@@ -178,11 +178,11 @@ export default function LoginPage() {
 
         <section aria-label="Student story" className="mt-5">
           <div className="rounded-xl border border-blue-100 bg-white/80 px-4 py-3 text-center shadow-sm">
-            <p className="text-xs leading-relaxed text-slate-600">
-              &ldquo;The investment I made at Terrabyte paid back tenfold within six months of graduating.&rdquo;
+            {/* <p className="text-xs leading-relaxed text-slate-600">
+              &ldquo; at Terrabyte paid back tenfold within six months of graduating.&rdquo;
             </p>
             <p className="mt-2 text-xs font-semibold text-slate-800">Emeka Nwosu</p>
-            <p className="text-[10px] text-slate-500">Data Engineer, Flutterwave</p>
+            <p className="text-[10px] text-slate-500">Data Engineer, Flutterwave</p> */}
           </div>
         </section>
       </div>
