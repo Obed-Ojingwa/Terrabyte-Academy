@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Layers, User } from "lucide-react";
+import PublicFooter from "@/components/ui/PublicFooter";
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourse } from "@/hooks/useCourses";
 import api from "@/lib/api";
@@ -317,6 +318,7 @@ export default function CourseDetailPage() {
           </div>
         )}
       </div>
+      <PublicFooter />
     </div>
   );
 }
