@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
-import { ArrowLeft, BookOpen, Clock3, Layers, User } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Layers, User } from "lucide-react";
 import PublicHeader from "@/components/ui/PublicHeader";
 import { useCourse } from "@/hooks/useCourses";
 import api from "@/lib/api";
@@ -160,11 +160,21 @@ export default function CourseDetailPage() {
                 ) : null}
               </div>
 
-              <div className="mt-10 rounded-3xl border border-slate-200 bg-slate-50 p-6">
-                <div className="mb-4 text-lg font-semibold text-slate-950">What you'll learn</div>
+              <div className="mt-10 rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-7">
+                <div className="mb-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Learning outcomes</p>
+                  <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-950">What you&apos;ll learn</h3>
+                </div>
                 {course.learning_outcomes?.length ? (
-                  <ul className="list-disc space-y-2 pl-5 text-slate-600">
-                    {course.learning_outcomes.map((outcome: string) => <li key={outcome}>{outcome}</li>)}
+                  <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                    {course.learning_outcomes.map((outcome: string, index: number) => (
+                      <li key={`${outcome}-${index}`} className="flex items-start gap-3 text-sm leading-6 text-slate-700">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                          <Check size={13} strokeWidth={3} aria-hidden="true" />
+                        </span>
+                        <span>{outcome}</span>
+                      </li>
+                    ))}
                   </ul>
                 ) : (
                   <p className="text-slate-600">Gain practical skills in {course.category || "this course"} with structured learning and hands-on exercises.</p>
@@ -190,43 +200,62 @@ export default function CourseDetailPage() {
               )}
 
               <div className="mt-10 rounded-3xl border border-slate-200 bg-slate-50 p-6">
-                <div className="mb-4 text-lg font-semibold text-slate-950">Course outline</div>
+                <div className="mb-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Explore the curriculum</p>
+                  <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-950">Course outline</h3>
+                </div>
                 {course.course_outline?.length ? (
-                  <div className="space-y-4">
-                    {course.course_outline.map((module: { title: string; topics: string[] }) => (
-                      <div key={module.title} className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <p className="font-semibold text-slate-950">{module.title}</p>
-                        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
-                          {module.topics.map((topic) => <li key={topic}>{topic}</li>)}
-                        </ul>
-                      </div>
+                  <div className="space-y-3">
+                    {course.course_outline.map((module: { title: string; topics: string[] }, index: number) => (
+                      <details key={`${module.title}-${index}`} open={index === 0} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 marker:hidden [&::-webkit-details-marker]:hidden sm:p-5">
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="font-semibold leading-6 text-slate-950">{module.title}</span>
+                          </span>
+                          <ChevronDown size={18} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <div className="border-t border-slate-100 px-4 pb-5 pt-4 sm:px-5">
+                          <ul className="space-y-3">
+                            {module.topics.map((topic, topicIndex) => (
+                              <li key={`${topic}-${topicIndex}`} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                                <span>{topic}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
                     ))}
                   </div>
                 ) : !course.modules?.length ? (
                   <p className="text-sm text-slate-500">Lesson structure is being prepared. Check back later for a full syllabus.</p>
                 ) : (
-                  <div className="space-y-4">
-                    {(course.modules as CourseModule[] | undefined)?.map((module: CourseModule) => (
-                      <div key={module.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div className="flex items-center justify-between gap-4">
-                          <div>
-                            <p className="font-semibold text-slate-950">{module.title}</p>
-                            <p className="text-sm text-slate-500">{module.lessons.length} lessons</p>
-                          </div>
-                          <div className="rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold uppercase text-brand-700">Module</div>
-                        </div>
-                        <div className="mt-4 space-y-2">
+                  <div className="space-y-3">
+                    {(course.modules as CourseModule[] | undefined)?.map((module: CourseModule, index: number) => (
+                      <details key={module.id} open={index === 0} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 marker:hidden [&::-webkit-details-marker]:hidden sm:p-5">
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="min-w-0">
+                              <span className="block font-semibold leading-6 text-slate-950">{module.title}</span>
+                              <span className="mt-0.5 block text-xs text-slate-500">{module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                            </span>
+                          </span>
+                          <ChevronDown size={18} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <div className="space-y-2 border-t border-slate-100 px-4 pb-5 pt-4 sm:px-5">
                           {module.lessons.map((lesson) => (
-                            <div key={lesson.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                            <div key={lesson.id} className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
                               <div className="font-medium">{lesson.title}</div>
-                              <div className="flex items-center gap-2 text-xs text-slate-500">
+                              <div className="flex shrink-0 items-center gap-2 text-xs text-slate-500">
                                 <Clock3 size={14} />
                                 <span>{lesson.duration_min ? `${lesson.duration_min} min` : "On demand"}</span>
                               </div>
                             </div>
                           ))}
                         </div>
-                      </div>
+                      </details>
                     ))}
                   </div>
                 )}
