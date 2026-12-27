@@ -55,9 +55,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-950">
+    <div className="flex h-dvh overflow-hidden bg-slate-50 font-sans text-slate-950">
       <Sidebar />
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-30 flex min-h-[5.5rem] items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)] backdrop-blur sm:px-8 md:px-10">
           <div className="min-w-0 pl-12 md:pl-0">
             <h1 className="truncate text-lg font-bold tracking-tight text-slate-950 sm:text-xl">

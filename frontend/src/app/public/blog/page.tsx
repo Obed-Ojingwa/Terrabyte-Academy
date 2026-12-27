@@ -139,9 +139,9 @@ export default function PublicBlogPage() {
   const morePosts = pagePosts.slice(5);
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] pt-16 font-sans text-slate-950">
+    <div className="flex min-h-screen flex-col bg-[#f7f8fa] pt-16 font-sans text-slate-950">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         {isLoading ? (
           <div className="animate-pulse space-y-10" aria-label="Loading blog posts">
             <div className="grid gap-6 lg:grid-cols-[1.8fr_.8fr]">

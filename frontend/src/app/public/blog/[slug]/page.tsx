@@ -20,9 +20,9 @@ export default function BlogPostPage() {
   });
 
   return (
-    <div className="page-light min-h-screen pt-24 text-slate-950">
+    <div className="page-light flex min-h-screen flex-col pt-24 text-slate-950">
       <PublicHeader />
-      <main className="mx-auto max-w-3xl px-6 pb-20">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 pb-20">
         <Link href="/public/blog" className="text-sm font-semibold text-brand-600 hover:underline">← Back to blog</Link>
         {isLoading ? (
           <div className="mt-8 h-72 animate-pulse rounded-3xl bg-slate-200" />
