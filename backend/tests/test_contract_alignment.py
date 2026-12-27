@@ -1,7 +1,11 @@
+from datetime import datetime, timedelta
+from uuid import uuid4
+
 import pytest
 
 from app.schemas.auth import TokenResponse, UserResponse
 from app.schemas.course import CourseResponse, CourseTutorSummary, CourseModuleSummary, CourseLessonSummary
+from app.schemas.content import EventCreate, EventResponse, EventUpdate
 from app.schemas.lms import AssignmentCreate, AssignmentResponse, CertificateResponse, EnrollmentCreate, EnrollmentResponse, ExamCreate, ExamResponse, ExamUpdate, NotificationResponse, SubmissionResponse
 
 
@@ -228,3 +232,34 @@ def test_exam_pass_score_is_configurable_and_bounded():
         ExamUpdate(pass_score=-1)
     with pytest.raises(ValidationError):
         ExamUpdate(instructions=None)
+
+
+def test_event_create_and_update_normalize_timezone_aware_dates_to_utc_naive():
+    create_payload = EventCreate(
+        title="Test event",
+        start_date="2027-01-02T04:06:00+01:00",
+        end_date="2027-01-03T03:08:00+00:00",
+    )
+    update_payload = EventUpdate(start_date="2027-01-02T04:06:00+01:00")
+
+    assert create_payload.start_date == datetime(2027, 1, 2, 3, 6)
+    assert create_payload.start_date.tzinfo is None
+    assert create_payload.end_date == datetime(2027, 1, 3, 3, 8)
+    assert create_payload.end_date.tzinfo is None
+    assert update_payload.model_dump(exclude_unset=True)["start_date"] == datetime(2027, 1, 2, 3, 6)
+
+
+def test_event_response_serializes_naive_database_dates_as_utc():
+    response = EventResponse(
+        id=uuid4(),
+        title="Test event",
+        start_date=datetime(2027, 1, 2, 3, 6),
+        end_date=None,
+        is_online=True,
+        created_at=datetime(2026, 12, 27),
+    )
+
+    serialized = response.model_dump(mode="json")
+    start_date = datetime.fromisoformat(serialized["start_date"].replace("Z", "+00:00"))
+
+    assert start_date.utcoffset() == timedelta(0)

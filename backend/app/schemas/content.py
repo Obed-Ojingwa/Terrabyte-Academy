@@ -1,7 +1,13 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+
+
+def _normalize_event_datetime(value: datetime | None) -> datetime | None:
+    if value is None or value.tzinfo is None:
+        return value
+    return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 class BlogPostResponse(BaseModel):
@@ -59,6 +65,14 @@ class EventResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @field_serializer("start_date", "end_date")
+    def serialize_event_datetime(self, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
 
 class EventCreate(BaseModel):
     title: str
@@ -72,6 +86,11 @@ class EventCreate(BaseModel):
     link: Optional[str] = None
     is_online: bool = True
 
+    @field_validator("start_date", "end_date")
+    @classmethod
+    def normalize_event_datetimes(cls, value: datetime | None) -> datetime | None:
+        return _normalize_event_datetime(value)
+
 
 class EventUpdate(BaseModel):
     title: Optional[str] = None
@@ -84,6 +103,11 @@ class EventUpdate(BaseModel):
     location: Optional[str] = None
     link: Optional[str] = None
     is_online: Optional[bool] = None
+
+    @field_validator("start_date", "end_date")
+    @classmethod
+    def normalize_event_datetimes(cls, value: datetime | None) -> datetime | None:
+        return _normalize_event_datetime(value)
 
 
 class TeamMemberResponse(BaseModel):
