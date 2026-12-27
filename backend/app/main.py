@@ -24,13 +24,6 @@ try:
 except Exception:
     pass
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.allowed_origins_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
 app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(RateLimitMiddleware)
@@ -54,3 +47,12 @@ var = "Hello, world in the backend"
 @app.get("/check")
 def check():
     return{ f"{var}Yess the backend is firing as expected": "ok", "service": "Terrabyte Academy"}
+
+
+application = CORSMiddleware(
+    app=app,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

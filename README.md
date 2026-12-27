@@ -18,7 +18,7 @@ source venv/bin/activate  # Windows: .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env      # Edit with your credentials
 alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:application --reload --port 8000
 ```
 
 ### 2. Frontend
@@ -60,7 +60,10 @@ The image optimizer can store JPEG and PNG uploads as WebP, so configure the buc
 
 For Amazon S3 instead, use `AWS_ACCESS_KEY`, `AWS_SECRET_KEY`, `AWS_BUCKET`, and `AWS_REGION`. Any S3 bucket policy granting public reads should be limited to public image prefixes, never private `materials/` objects. Keep credentials server-side. Configure the same storage credentials on the Celery worker for generated certificates. Keep `ALLOW_LOCAL_STORAGE=false` in deployed services; it is enabled in the local `.env.example` for development only.
 
-The database migration is not the cause, and no migration is needed. After storage is configured and deployed, re-upload any images that have already disappeared; their previous files cannot be recovered from the database.
+The disappearing-image issue is a storage configuration problem, not a database migration issue; that storage fix requires no database migration. After storage is configured and deployed, re-upload any images that have already disappeared; their previous files cannot be recovered from the database.
+
+### Applying Supabase database migrations
+Render starts the API without automatically applying Alembic migrations. Run the SQL scripts from `supabase_migration_sql/` in the Supabase SQL Editor when deploying schema changes. In particular, run `20261227_add_event_course_id.sql` to add the optional event-to-course association required by the current API. This migration is safe to rerun.
 
 ### 3. Celery (background jobs)
 ```bash

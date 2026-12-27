@@ -244,4 +244,4 @@ def test_s3_webp_mime_rejection_explains_bucket_configuration(monkeypatch):
         service.upload_file("homepage-hero/image.webp", b"image", "image/webp")
 
     assert error.value.status_code == 415
-    assert "Add image/webp to its allowed MIME types" in error.value.detail
+    assert "storage bucket does not allow this type" in error.value.detail
