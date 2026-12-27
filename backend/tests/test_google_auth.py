@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.api.v1 import auth as auth_api
 from app.config import settings
 from app.database import Base, get_db
-from app.main import app
+from app.main import fastapi_app as app
 from app.models.user import Role, User
 
 

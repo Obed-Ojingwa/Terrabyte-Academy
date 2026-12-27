@@ -12,7 +12,7 @@ from app.seed import sync_seed_database
 
 logging.basicConfig(level=settings.LOG_LEVEL)
 
-app = FastAPI(
+fastapi_app = FastAPI(
     title="Terrabyte Academy API",
     version="1.0.0",
     docs_url="/api/docs",
@@ -24,13 +24,13 @@ try:
 except Exception:
     pass
 
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
-app.add_middleware(GZipMiddleware, minimum_size=500)
-app.add_middleware(RateLimitMiddleware)
-app.add_middleware(VisitorLogMiddleware)
+fastapi_app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
+fastapi_app.add_middleware(GZipMiddleware, minimum_size=500)
+fastapi_app.add_middleware(RateLimitMiddleware)
+fastapi_app.add_middleware(VisitorLogMiddleware)
 
-app.include_router(api_router, prefix="/api/v1")
-app.add_api_route(
+fastapi_app.include_router(api_router, prefix="/api/v1")
+fastapi_app.add_api_route(
     "/storage/{storage_key:path}",
     serve_storage_file,
     methods=["GET"],
@@ -38,21 +38,23 @@ app.add_api_route(
 )
 
 
-@app.get("/health")
+@fastapi_app.get("/health")
 def health_check():
     return {"status": "ok", "service": "Terrabyte Academy"}
 
 var = "Hello, world in the backend"
 
-@app.get("/check")
+@fastapi_app.get("/check")
 def check():
     return{ f"{var}Yess the backend is firing as expected": "ok", "service": "Terrabyte Academy"}
 
 
 application = CORSMiddleware(
-    app=app,
+    app=fastapi_app,
     allow_origins=settings.allowed_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app = application

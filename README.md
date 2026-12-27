@@ -18,7 +18,7 @@ source venv/bin/activate  # Windows: .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env      # Edit with your credentials
 alembic upgrade head
-uvicorn app.main:application --reload --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. Frontend

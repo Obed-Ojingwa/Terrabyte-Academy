@@ -23,7 +23,7 @@ from app.api.v1.exams import (
     update_exam_question,
 )
 from app.database import get_db
-from app.main import app
+from app.main import fastapi_app as app
 from app.schemas.lms import (
     ExamManagementResponse,
     ExamManualGradeSubmission,

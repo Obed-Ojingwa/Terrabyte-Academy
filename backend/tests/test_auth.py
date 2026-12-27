@@ -48,10 +48,11 @@ def test_student_profile_fields_are_trimmed_and_can_be_cleared():
     assert cleared.location is None
 
 
+@pytest.mark.parametrize("path", ["/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/events"])
 @pytest.mark.parametrize("origin", ["http://127.0.0.1:3000", "https://academy.terrabyte.ng"])
-def test_register_preflight_allows_configured_frontends(client, origin):
+def test_preflight_allows_configured_frontends_and_api_paths(client, path, origin):
     response = client.options(
-        "/api/v1/auth/register",
+        path,
         headers={
             "Origin": origin,
             "Access-Control-Request-Method": "POST",

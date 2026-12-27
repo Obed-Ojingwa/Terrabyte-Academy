@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from fastapi.routing import APIRoute
 
-from app.main import app as api_app, application
+from app.main import fastapi_app as api_app, application
 from app.core.cache import TTLCache
 from app.core.security import create_refresh_token, decode_token, is_token_revoked, revoke_token
 
