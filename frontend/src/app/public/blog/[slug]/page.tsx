@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
+import PublicFooter from "@/components/ui/PublicFooter";
 import PublicHeader from "@/components/ui/PublicHeader";
 import BlogArticleContent from "@/components/blog/BlogArticleContent";
 import BlogImageGallery from "@/components/blog/BlogImageGallery";
@@ -19,9 +20,9 @@ export default function BlogPostPage() {
   });
 
   return (
-    <div className="page-light min-h-screen px-6 pb-20 pt-24 text-slate-950">
+    <div className="page-light min-h-screen pt-24 text-slate-950">
       <PublicHeader />
-      <main className="mx-auto max-w-3xl">
+      <main className="mx-auto max-w-3xl px-6 pb-20">
         <Link href="/public/blog" className="text-sm font-semibold text-brand-600 hover:underline">← Back to blog</Link>
         {isLoading ? (
           <div className="mt-8 h-72 animate-pulse rounded-3xl bg-slate-200" />
@@ -43,6 +44,7 @@ export default function BlogPostPage() {
           </article>
         )}
       </main>
+      <PublicFooter />
     </div>
   );
 }
