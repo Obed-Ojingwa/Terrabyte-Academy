@@ -28,7 +28,7 @@ function getPostDate(post: BlogPost): string {
   const date = new Date(dateValue);
   return Number.isNaN(date.getTime())
     ? "Recently published"
-    : date.toLocaleDateString("en-NG", { month: "short", day: "numeric" });
+    : date.toLocaleDateString("en-NG", { month: "long", day: "numeric" });
 }
 
 function getReadingTime(post: BlogPost): number {

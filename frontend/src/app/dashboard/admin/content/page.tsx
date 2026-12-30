@@ -389,7 +389,20 @@ export default function AdminContentPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{event.title}</p>
-                      <p className="mt-1 text-sm text-slate-500">{new Date(event.start_date).toLocaleString("en-NG")}</p>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {new Date(event.start_date).toLocaleString("en-NG", {
+                          dateStyle: "long",
+                          timeStyle: "short",
+                        })}
+                      </p>
+                      {event.end_date && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          Ends {new Date(event.end_date).toLocaleString("en-NG", {
+                            dateStyle: "long",
+                            timeStyle: "short",
+                          })}
+                        </p>
+                      )}
                       <p className="mt-1 text-xs text-slate-500">{event.is_online ? "Online" : event.location || "In person"}{event.type ? ` · ${event.type}` : ""}</p>
                     </div>
                     <div className="flex items-center gap-2">

@@ -38,10 +38,10 @@ function getEventDateParts(value: string) {
 
   return {
     day: date.toLocaleDateString("en-NG", { day: "2-digit" }),
-    month: date.toLocaleDateString("en-NG", { month: "short" }),
+    month: date.toLocaleDateString("en-NG", { month: "long" }),
     monthKey: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
     full: date.toLocaleString("en-NG", {
-      dateStyle: "medium",
+      dateStyle: "long",
       timeStyle: "short",
     }),
   };

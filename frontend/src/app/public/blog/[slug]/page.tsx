@@ -36,6 +36,15 @@ export default function BlogPostPage() {
             {post.cover_url && <img src={post.cover_url} alt={`${post.title} cover`} className="mb-8 max-h-[28rem] w-full rounded-3xl object-cover shadow-lg shadow-blue-950/10" />}
             <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">{post.category || "Terrabyte Academy"}</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight">{post.title}</h1>
+            {(post.published_at || post.created_at) && (
+              <p className="mt-3 text-sm text-slate-500">
+                {new Date(post.published_at || post.created_at).toLocaleDateString("en-NG", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </p>
+            )}
             {post.excerpt && <p className="mt-5 text-lg text-slate-600">{post.excerpt}</p>}
             <BlogImageGallery images={post.content_images ?? []} />
             <div className="mt-8">
