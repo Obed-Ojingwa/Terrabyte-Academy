@@ -85,7 +85,15 @@ export default function AdminContentPage() {
 
   useEffect(() => {
     const requestedTab = new URLSearchParams(window.location.search).get("tab");
-    if (requestedTab === "blog" || requestedTab === "events") setTab(requestedTab);
+    if (
+      requestedTab === "blog"
+      || requestedTab === "events"
+      || requestedTab === "payments"
+      || requestedTab === "certificates"
+      || requestedTab === "appearance"
+    ) {
+      setTab(requestedTab);
+    }
   }, []);
 
   const { data: blogPosts = [], isLoading: blogLoading, isError: blogError } = useQuery({

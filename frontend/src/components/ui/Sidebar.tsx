@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
 import whiteLogo from "@/app/public/logo_white.png";
-import { LayoutDashboard, BookOpen, FileText, Trophy, Award, Users, CreditCard, Settings, LogOut, BarChart2, BarChart3, CheckSquare, Newspaper, Calendar, User, Menu, X, ClipboardCheck } from "lucide-react";
+import { LayoutDashboard, BookOpen, FileText, Trophy, Award, Users, CreditCard, Settings, LogOut, BarChart2, BarChart3, CheckSquare, Newspaper, User, Menu, X, ClipboardCheck } from "lucide-react";
 
 type NavItem = { label: string; icon: LucideIcon; href: string };
 
@@ -36,10 +36,8 @@ const navMap: Record<string, NavItem[]> = {
     { label: "Students", icon: Users, href: "/dashboard/admin/students" },
     { label: "Student progress", icon: BarChart3, href: "/dashboard/admin/students/progress" },
     { label: "Exams", icon: Trophy, href: "/dashboard/tutor/exams" },
-    { label: "Payments", icon: CreditCard, href: "/dashboard/admin/payments" },
-    { label: "Certificates", icon: Award, href: "/dashboard/admin/certificates" },
-    { label: "Publish Blog", icon: Newspaper, href: "/dashboard/admin/blog" },
-    { label: "Manage Events", icon: Calendar, href: "/dashboard/admin/events" },
+    { label: "Published Blog and Event", icon: Newspaper, href: "/dashboard/admin/content?tab=blog" },
+    { label: "Manage payment and certificate", icon: CreditCard, href: "/dashboard/admin/content?tab=payments" },
     { label: "Meet the Team", icon: Users, href: "/dashboard/admin/team" },
   ],
   super_admin: [
@@ -49,10 +47,9 @@ const navMap: Record<string, NavItem[]> = {
     { label: "Students", icon: Users, href: "/dashboard/admin/students" },
     { label: "Courses", icon: BookOpen, href: "/dashboard/admin/courses" },
     { label: "Exams", icon: Trophy, href: "/dashboard/tutor/exams" },
-    { label: "Publish Blog", icon: Newspaper, href: "/dashboard/admin/blog" },
-    { label: "Manage Events", icon: Calendar, href: "/dashboard/admin/events" },
+    { label: "Published Blog and Event", icon: Newspaper, href: "/dashboard/admin/content?tab=blog" },
+    { label: "Manage payment and certificate", icon: CreditCard, href: "/dashboard/admin/content?tab=payments" },
     { label: "Meet the Team", icon: Users, href: "/dashboard/admin/team" },
-    { label: "Payments", icon: CreditCard, href: "/dashboard/admin/payments" },
     { label: "Settings", icon: Settings, href: "/dashboard/superadmin/settings" },
   ],
 };
@@ -117,12 +114,29 @@ export default function Sidebar() {
 }
 
 function SidebarContent({ navItems, pathname, role, user, onLogout }: { navItems: NavItem[]; pathname: string; role: string; user: ReturnType<typeof useAuthStore.getState>["user"]; onLogout: () => void }) {
+  const searchParams = useSearchParams();
+  const contentTab = searchParams.get("tab");
+
+  const isActiveItem = (label: string, href: string) => {
+    if (label === "Published Blog and Event") {
+      return pathname === "/dashboard/admin/blog"
+        || pathname === "/dashboard/admin/events"
+        || (pathname === "/dashboard/admin/content" && (!contentTab || contentTab === "blog" || contentTab === "events"));
+    }
+    if (label === "Manage payment and certificate") {
+      return pathname === "/dashboard/admin/payments"
+        || pathname === "/dashboard/admin/certificates"
+        || (pathname === "/dashboard/admin/content" && (contentTab === "payments" || contentTab === "certificates"));
+    }
+    return pathname === href;
+  };
+
   return (
     <>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
         <p className="mb-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">{role.replace("_", " ")}</p>
         {navItems.map(({ label, icon: Icon, href }) => {
-          const active = pathname === href;
+          const active = isActiveItem(label, href);
           return (
             <Link
               key={href + label}
