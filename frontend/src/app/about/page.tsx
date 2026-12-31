@@ -41,7 +41,7 @@ export default function AboutPage() {
             <br className="hidden sm:block" /> of tech professionals.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Terrabyte Academy was founded with a single mission: to close the tech skills gap in
+            Terrabyte Academy was founded with a single mission to close the tech skills gap in
             Nigeria by providing world-class, accessible, and career-focused technology education.
           </p>
           <AboutHeroImage />
