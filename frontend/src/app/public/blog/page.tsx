@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 import PublicHeader from "@/components/ui/PublicHeader";
@@ -28,16 +28,7 @@ function getPostDate(post: BlogPost): string {
   const date = new Date(dateValue);
   return Number.isNaN(date.getTime())
     ? "Recently published"
-    : date.toLocaleDateString("en-NG", { month: "long", day: "numeric" });
-}
-
-function getReadingTime(post: BlogPost): number {
-  const words = (post.content ?? post.excerpt ?? "")
-    .replace(/[#*{}]/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+    : date.toLocaleDateString("en-NG", { month: "long", day: "numeric", year: "numeric" });
 }
 
 function PostImage({
@@ -84,12 +75,7 @@ function ReadingMeta({ post, light = false }: { post: BlogPost; light?: boolean 
   const textColor = light ? "text-white/75" : "text-slate-500";
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] ${textColor}`}>
-      <span>{getPostDate(post)}</span>
-      <span aria-hidden="true">·</span>
-      <Clock3 size={12} aria-hidden="true" />
-      <span>{getReadingTime(post)} min read</span>
-    </span>
+    <span className={`text-[11px] ${textColor}`}>{getPostDate(post)}</span>
   );
 }
 
