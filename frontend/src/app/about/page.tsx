@@ -31,59 +31,81 @@ export default function AboutPage() {
     <main className="min-h-screen bg-white font-sans text-slate-950">
       <PublicHeader />
 
-      <section className="px-6 pb-12 pt-28 sm:px-8 sm:pt-32">
-        <div className="mx-auto max-w-7xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-            01 // Our Story
-          </p>
-          <h1 className="mx-auto mt-4 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">
-            Building Africa&apos;s next generation
-            <br className="hidden sm:block" /> of tech professionals.
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Terrabyte Academy was founded with a single mission to close the tech skills gap in
-            Nigeria by providing world-class, accessible, and career-focused technology education.
-          </p>
-          <AboutHeroImage />
-
-          <div className="mx-auto mt-10 grid max-w-6xl gap-7 text-left sm:grid-cols-3 sm:gap-8">
-            {missionPillars.map((pillar, index) => (
-              <article key={pillar.label} className="border-t border-slate-200 pt-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-                  0{index + 1} — {pillar.label}
-                </p>
-                <p className="mt-2 text-xs leading-5 text-slate-700">{pillar.text}</p>
-              </article>
-            ))}
+      <section className="relative mt-16 h-[380px] overflow-hidden bg-[#11264f] text-white sm:h-[390px]">
+        <AboutHeroImage />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#10275a_0%,#10275af5_42%,rgba(16,39,90,0.78)_58%,rgba(16,39,90,0.08)_100%)]" />
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-6 sm:px-10 lg:px-12">
+          <div className="max-w-[520px]">
+            <h1 className="text-[38px] font-black leading-[1.08] tracking-[-0.035em] text-white sm:text-[46px] lg:text-[48px]">
+              Building Africa&apos;s next
+              <br />generation of
+              <br /><span className="text-[#5ba3ff]">tech professionals.</span>
+            </h1>
+            <p className="mt-5 max-w-[430px] text-[13px] leading-[1.65] text-white/85 sm:text-[15px]">
+              Terrabyte Academy was founded with a single mission,
+              <br className="hidden sm:block" /> to close the tech skills gap in Nigeria by providing world-class,
+              <br className="hidden sm:block" /> accessible, and career-focused technology education.
+            </p>
+            <Link
+              href="/public/courses"
+              className="mt-6 inline-flex h-[48px] items-center justify-center rounded-full bg-[#246be0] px-7 text-[13px] font-bold text-white shadow-lg shadow-blue-950/20 transition hover:bg-[#1f5fc8]"
+            >
+              Explore Courses <span className="ml-2 text-lg" aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="bg-[#0d1729] px-6 py-14 text-white sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-200/75">
-              02 // What Drives Us
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Our Core Values
-            </h2>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-slate-300/75">
-              The principles that guide our training, mentorship, and community.
-            </p>
+      <section className="bg-white px-6 py-8 sm:px-8 sm:py-10">
+        <p className="text-center text-[11px] font-black uppercase tracking-[0.22em] text-[#172033]">
+          Our Mission, Vision &amp; Promise
+        </p>
+        <div className="mx-auto mt-7 grid max-w-5xl gap-4 sm:grid-cols-3">
+          {missionPillars.map((pillar) => (
+            <article
+              key={pillar.label}
+              className="rounded-[18px] bg-[#f4f6f8] px-7 py-7 text-left"
+            >
+              <h2 className="text-[21px] font-black tracking-[-0.02em] text-[#172033] sm:text-[22px]">
+                {pillar.label}
+              </h2>
+              <p className="mt-3 text-[13px] leading-[1.55] text-[#344054]">
+                {pillar.text}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="px-6 pb-10 sm:px-8">
+        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[22px] bg-[#0d2a66] md:h-[430px] md:grid-cols-[46%_54%]">
+          <div className="relative h-[300px] overflow-hidden md:h-full">
+            <img
+              src="/about/core-left.jpg"
+              alt="Terrabyte Academy learner working on a laptop"
+              loading="eager"
+              className="absolute inset-0 h-full w-full object-cover object-[center_42%]"
+            />
           </div>
-          <div>
-            {values.map((value, index) => (
-              <article
-                key={value.title}
-                className="border-b border-white/10 py-4 first:pt-0 last:border-0 last:pb-0"
-              >
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75">
-                  0{index + 1} / {value.title}
+          <div className="relative flex flex-col justify-center px-8 py-9 text-white sm:px-10 md:px-12">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(45,113,220,0.32),transparent_35%),linear-gradient(135deg,#10244f,#0b315f)]" />
+            <div className="relative">
+              <h2 className="text-[34px] font-black leading-none tracking-[-0.03em] sm:text-[38px]">
+                Our Core <span className="text-[#5ba3ff]">Values</span>
+              </h2>
+              <p className="mt-4 max-w-md text-[13px] leading-5 text-white/80">
+                The principles that guide our training, mentorship,
+                <br className="hidden sm:block" /> and community.
+              </p>
+            {values.map((value) => (
+              <article key={value.title} className="mt-5">
+                <h3 className="text-[15px] font-black text-white">{value.title}</h3>
+                <p className="mt-1 max-w-md text-[12px] leading-[1.45] text-white/75">
+                  {value.desc}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-slate-300/75">{value.desc}</p>
               </article>
             ))}
+            </div>
           </div>
         </div>
       </section>
